@@ -1,10 +1,23 @@
-# Development instructions
+# Paws of Georgia — agent guide
 
-Read README.md, CONTRIBUTING.md, SECURITY.md and docs/stage-1-system-design.md before changing the project.
+This is a static, synthetic-data demo of a dog rescue and fundraising platform. Stage 1 is a proposed modular application, not implemented production infrastructure.
 
-- This is a public synthetic-data demo, not production. Never use real personal data, secrets, credentials, payment accounts or production services.
-- Run the local demo with `node scripts/serve-demo.cjs`. Run `node scripts/check-demo.cjs`, `node tests/demo-smoke.cjs` and `node tests/server-smoke.cjs` after edits.
-- Preserve modular roles and route behavior; simulated UI gates are never sufficient for real authorization.
-- Maintain explicit ownership, visibility and financial data boundaries. Propose and get maintainer review for changes to identity, payment, real data storage, schema, CI/CD or privileged infrastructure.
-- Make focused changes on a branch, not directly on protected main. Do not deploy or merge without maintainer authorization. Never run untrusted fork code with credentials.
-- License is undecided; confirm contribution terms with maintainer before submitting outside code.
+## Repository map
+
+- `index.html` — shared page shell; `assets/styles.css` — responsive UI.
+- `assets/router.js` — public/member routes and simulated role gates.
+- `assets/demo-store.js`, `assets/demo-data.js` — local persistence, demo accounts and fixtures.
+- `assets/catalog.js` — funding catalog and recognition; `assets/impact.js` — donations, dog timelines and caregiver updates.
+- `scripts/`, `tests/` — local server and regression checks; `vercel.json` — deployment routes.
+
+## Start here
+
+- [README](README.md): setup and demo walkthrough.
+- [Stage 1 design](docs/stage-1-system-design.md): architecture, data model, workflows and security boundaries.
+- [Starter tasks](docs/starter-tasks.md): work packages.
+- [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md): contribution rules.
+- [Maintainer setup](docs/maintainer-setup.md): CI, repository and deployment controls.
+
+Run `node scripts/serve-demo.cjs` (Node 20+, no dependencies). Before submitting changes, run `node scripts/check-demo.cjs`, `node tests/demo-smoke.cjs` and `node tests/server-smoke.cjs`.
+
+Use synthetic data only. Never commit secrets or use production services. Keep changes focused and modular; get maintainer review for authorization, payments, storage, schema, dependencies and CI/deployment. Work in a branch/fork, not main. Do not merge or deploy without authorization. License remains undecided; agree contribution terms first.
