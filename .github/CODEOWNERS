@@ -1,0 +1,6 @@
+# Until additional trusted maintainers are appointed, the repository owner reviews all paths.
+* @SebastianKristof
+# The owner also reviews security-sensitive configuration and future backend code.
+/.github/ @SebastianKristof
+/vercel.json @SebastianKristof
+/SECURITY.md @SebastianKristof

@@ -1,0 +1,27 @@
+# Local secrets and service configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.sqlite
+*.sqlite3
+*.db
+*.sql.dump
+*.dump
+.vercel/
+.supabase/
+# Avoid committing local data, receipts, uploads, or fixtures with actual information.
+uploads/
+private/
+data/local/
+# Dependencies and outputs
+node_modules/
+.next/
+dist/
+coverage/
+playwright-report/
+test-results/
+.DS_Store

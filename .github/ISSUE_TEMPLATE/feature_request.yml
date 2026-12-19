@@ -1,0 +1,27 @@
+name: Feature proposal
+description: Propose a focused improvement or claim a Stage 1 work package
+title: "[Feature]: "
+body:
+  - type: markdown
+    attributes:
+      value: Review docs/stage-1-system-design.md and docs/starter-tasks.md. Do not include live data or security vulnerability details.
+  - type: textarea
+    id: outcome
+    attributes:
+      label: User need and proposed outcome
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria and testing approach
+    validations:
+      required: true
+  - type: checkboxes
+    id: boundaries
+    attributes:
+      label: Review scope
+      options:
+        - label: I will use synthetic data only.
+          required: true
+        - label: This may affect identity, payments, data, CI or deployment and needs maintainer design review.

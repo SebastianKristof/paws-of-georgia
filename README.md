@@ -2,6 +2,16 @@
 
 Emergency dog rescue fundraising **concept preview**. All activity data, identities and dog profiles are illustrative. No money is accepted, no credentials are collected and no real adoption inquiry is sent.
 
+## Contribute
+
+- [Stage 1 system design](docs/stage-1-system-design.md)
+- [Starter work packages](docs/starter-tasks.md)
+- [Contributor guide](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
+- [Maintainer protection checklist](docs/maintainer-setup.md)
+
+The repository is public; its license is undecided. Please agree contribution terms before submitting or accepting substantial outside code/assets. No real data, credentials or production access are needed to contribute.
+
 ## Pages
 
 | Route | Access |
@@ -34,7 +44,23 @@ Emergency dog rescue fundraising **concept preview**. All activity data, identit
 - `assets/router.js`: navigation and explicit member access policy.
 - `vercel.json`: direct-link routing for static deployment.
 
-Run on Vercel, or serve the repository with a static HTTP server that falls back to index.html for app routes. For local development, `npx vercel dev` uses the deployment routing configuration.
+## Local development (no credentials or cloud account)
+
+Node.js 20+ is the only runtime requirement. No dependency install is needed.
+
+```sh
+node scripts/serve-demo.cjs
+```
+
+Open http://127.0.0.1:8000. Deep links work; the development server listens only on loopback and uses an explicit file allowlist.
+
+```sh
+node scripts/check-demo.cjs
+node tests/demo-smoke.cjs
+node tests/server-smoke.cjs
+```
+
+GitHub Actions runs the same checks on main and pull requests with a read-only token and no project secrets. See the [maintainer checklist](docs/maintainer-setup.md) for settings that must be enabled separately.
 
 The demo stores changes in this browser only. Role switching and privacy are **UI simulations**, not a security boundary. All fixtures can be inspected in client code, and photos are compressed and written to local storage; nothing syncs between users. Do not enter sensitive or real personal information.
 
