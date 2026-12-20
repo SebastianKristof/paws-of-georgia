@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](AGENTS.md) for shared agent instructions, repository map, local test commands and contribution boundaries.
 
-The current platform is a credential-free static demo. `index.html` and `assets/styles.css` define the interface; `assets/router.js` handles routes, `assets/demo-store.js` and `assets/demo-data.js` simulate accounts/data, `assets/catalog.js` handles fundraising, and `assets/impact.js` handles donation tracking and dog/caregiver timelines. `scripts/` and `tests/` provide local development and tests.
+The current platform is a credential-free static demo. `index.html` and `assets/styles.css` define the interface; `assets/router.js` handles routes, `assets/demo-store.js` and `assets/demo-data.js` simulate accounts/data, `assets/catalog.js` handles fundraising, `assets/impact.js` handles donation tracking and dog/caregiver timelines, and `assets/badges.js` handles achievements and social export. `scripts/` and `tests/` provide local development and tests.
 
 Key documentation:
 - [README](README.md) — run the demo.

@@ -13,7 +13,7 @@
   <nav class="navlinks" aria-label="Public navigation"><a href="/give">Give help</a><a href="/dogs">Meet the dogs</a><a href="/fundraise">Fundraise</a><a href="/hall-of-fame">Hall of Fame</a><a href="/transparency">Transparency</a></nav>
   <div class="header-actions"><a class="btn sec small" href="/members" id="account-link">Sign in</a><button class="btn small" onclick="openCart()">Basket <span id="nav-count">0</span></button></div>
 </header>
-<div class="member-bar" id="member-bar" hidden><div class="wrap member-row"><div><b id="member-name"></b><small id="member-role"></small></div><div class="member-links"><a id="member-impact-link" href="/members/impact">My impact</a><a id="member-care-link" href="/members/caregiver">Caregiver studio</a><a href="/members">Switch account</a><button class="small-link" id="signout">Sign out</button></div></div></div>
+<div class="member-bar" id="member-bar" hidden><div class="wrap member-row"><div><b id="member-name"></b><small id="member-role"></small></div><div class="member-links"><a id="member-impact-link" href="/members/impact">My impact</a><a id="member-care-link" href="/members/caregiver">Caregiver studio</a><a href="/members/badges">My badges</a><a href="/members">Switch account</a><button class="small-link" id="signout">Sign out</button></div></div></div>
 <main id="top" class="wrap">
 <div class="link-banner" id="ref-banner"></div>
 <section class="hero" data-pages="home">
@@ -56,15 +56,21 @@
 <section class="section route-page" id="not-found" data-pages="notfound" hidden><div class="section-head"><div><h2>Page not found</h2><p>Return to the campaign or browse dogs.</p></div></div><a class="btn" href="/">Back to home</a></section>
 
 <section class="section route-page" id="impact" data-pages="impact" hidden>
- <div class="section-head"><div><h2>My impact</h2><p>See what your support paid for, and what happened next.</p></div><small id="impact-view-label">Demo donor account · member view</small></div>
+ <div class="section-head"><div><h2>My impact</h2><p>See what your support paid for, and what happened next.</p></div><div class="group"><small id="impact-view-label">Demo donor account · member view</small><a class="btn sec small" href="/members/badges">My badges →</a></div></div>
  <div class="impact-grid">
    <div class="impact-card"><div class="impact-stats"><div><b id="my-total">$0</b><small>Contributed</small></div><div><b id="my-dogs">0</b><small>Dogs supported</small></div><div><b id="my-verified">0</b><small>Verified outcomes</small></div></div>
    <div class="tabs" id="impact-tabs"><button class="tab active" data-impact-filter="all">All contributions</button><button class="tab" data-impact-filter="targeted">Dog sponsorships</button><button class="tab" data-impact-filter="pooled">Collective needs</button></div><div id="my-allocations"></div></div>
    <aside class="impact-card"><h3>Updates from your dogs</h3><p class="muted">Your feed follows the dogs you sponsor. Public and supporter-only updates appear here.</p><div id="my-updates"></div><div class="notice" style="margin-top:15px">This is an interactive preview. New simulated pledges and notes on this device will appear here. Nothing is charged or uploaded to a server.</div></aside>
  </div>
 </section>
+<section class="section route-page" data-pages="badges" id="badges" hidden>
+ <div class="section-head"><div><h2>My badges</h2><p>Celebrate your contribution. Download a post or story and invite friends to help.</p></div><small id="badge-count"></small></div>
+ <div class="notice badge-notice">These cards reflect simulated contributions and public demo activity only. No real donations or outcomes are claimed. Share links point to public pages, never your private account.</div>
+ <div class="badge-grid" id="badge-list"></div>
+ <div class="notice" id="badge-fallback" hidden><label for="badge-fallback-text">Copy this text and public link to share</label><textarea id="badge-fallback-text" rows="3" readonly></textarea></div>
+</section>
 <section class="section route-page" id="caregiver" data-pages="caregiver" hidden>
- <div class="section-head"><div><h2>Caregiver studio</h2><p>Post a photo, record a milestone, or attach evidence in seconds.</p></div><small>Demo member workspace</small></div>
+ <div class="section-head"><div><h2>Caregiver studio</h2><p>Post a photo, record a milestone, or attach evidence in seconds.</p></div><div class="group"><small>Demo member workspace</small><a class="btn sec small" href="/members/badges">My badges →</a></div></div>
  <div class="care-grid">
   <form class="care-card" id="care-form">
    <h3>New update</h3><div class="muted">Choose a dog or a collective need, then add a note or photo.</div>
@@ -88,7 +94,7 @@
  <div class="mission"><h3 style="margin:0 0 3px">Create your personal mission</h3><small>Demo link generator · name is optional</small><form id="mission-form"><label for="amb-name">Display name</label><input id="amb-name" maxlength="40" placeholder="e.g. Alex"><label for="amb-goal">Your fundraising goal</label><select id="amb-goal"><option value="100">Raise $100</option><option value="200" selected>Raise $200</option><option value="500">Raise $500</option><option value="1000">Raise $1,000</option></select><button class="btn" type="submit">Create my share link →</button></form><div hidden id="mission-result" class="mission-link"><a id="mission-url" href="#"></a><button class="btn sec small" onclick="copyMission()">Copy my link</button></div></div></div>
 </section>
 <section class="section route-page" id="heroes" data-pages="fame" hidden>
- <div class="section-head"><div><h2>Hall of Fame</h2><p>Celebrating everyone who makes rescue possible.</p></div><small>Sample community leaderboard · recognition is opt-in</small></div>
+ <div class="section-head"><div><h2>Hall of Fame</h2><p>Celebrating everyone who makes rescue possible.</p></div><div class="group"><small>Sample community leaderboard · recognition is opt-in</small><a class="btn sec small" href="/members/badges">Your badges →</a></div></div>
  <div class="tabs" id="fame-tabs"><button class="tab active" data-fame="volunteers">Volunteers</button><button class="tab" data-fame="donors">Donors</button><button class="tab" data-fame="ambassadors">Ambassadors</button></div>
  <div class="leaderboard"><div class="honor"><h3 id="fame-title">The people on the ground</h3><p id="fame-desc">Recognizing time, care and the everyday work of getting dogs to safety.</p><div class="winner"><div class="avatar">★</div><div><b id="fame-winner">Nino K.</b><small id="fame-winner-detail">24 dogs cared for · example highlight</small></div></div></div><div id="fame-list"></div></div>
 </section>
@@ -107,5 +113,6 @@
 <script src="/assets/demo-data.js"></script>
 <script src="/assets/catalog.js"></script>
 <script src="/assets/impact.js"></script>
+<script src="/assets/badges.js"></script>
 <script src="/assets/router.js"></script>
 </body></html>

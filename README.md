@@ -24,6 +24,7 @@ The repository is public; its license is undecided. Please agree contribution te
 | /transparency | Public price references and reporting model |
 | /members | Simulated sign-in and account switching |
 | /members/impact | Donor's own allocations and sponsored dog updates |
+| /members/badges | Personal demo achievements and social cards (all roles) |
 | /members/caregiver | Caregiver/coordinator update studio |
 
 ### Try the workflow
@@ -33,6 +34,10 @@ The repository is public; its license is undecided. Please agree contribution te
 3. Switch to **Mariam (coordinator)**; link expense evidence to a funded item, record the actual amount, then verify the outcome.
 4. Return to Alex and see the evidence, allocated/spent balance and timeline. Guests cannot enter member screens through the demo navigation. A donor who has not sponsored a dog cannot open its supporter view.
 
+### Social badges
+
+Sign in and open **My badges** from the member bar. Achievements are derived from your simulated allocations and your public demo updates; no actual donation or real outcome is implied. Export a square (1080×1080) or Story (1080×1920) PNG, use the native share sheet for images and links when supported (or copy text/link), or share public links to Facebook, WhatsApp and X. For Instagram, attach the downloaded image manually. Dog photos are included in PNG export when the image host allows cross-origin canvas access; otherwise a branded text card is exported. No private evidence or personal identifiers are included.
+
 ## Structure and production migration
 
 - `index.html`: shared shell and page sections, routed by URL.
@@ -41,6 +46,7 @@ The repository is public; its license is undecided. Please agree contribution te
 - `assets/demo-store.js`: local storage adapter and simulated account service.
 - `assets/catalog.js`: fundraising catalog, basket dialog, hall of fame, ambassador interactions.
 - `assets/impact.js`: allocation tracking, dog timelines, caregiver editor and transitions.
+- `assets/badges.js`: derived achievements, privacy-safe share text and square/story PNG generation.
 - `assets/router.js`: navigation and explicit member access policy.
 - `vercel.json`: direct-link routing for static deployment.
 

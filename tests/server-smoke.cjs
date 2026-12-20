@@ -9,12 +9,12 @@ async function main() {
   });
   try {
     const base = 'http://127.0.0.1:' + server.address().port;
-    for (const route of ['/', '/give', '/dogs', '/dogs/luna?view=supporters', '/members', '/members/impact', '/members/caregiver?dog=milo']) {
+    for (const route of ['/', '/give', '/dogs', '/dogs/luna?view=supporters', '/members', '/members/impact', '/members/badges', '/members/caregiver?dog=milo']) {
       const response = await fetch(base + route);
       assert.equal(response.status, 200, route);
       assert.match(await response.text(), /Paws of Georgia/, route);
     }
-    for (const file of ['/assets/styles.css', '/assets/router.js']) {
+    for (const file of ['/assets/styles.css', '/assets/router.js', '/assets/badges.js']) {
       const response = await fetch(base + file);
       assert.equal(response.status, 200, file);
       assert.equal(response.headers.get('x-content-type-options'), 'nosniff');

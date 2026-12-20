@@ -128,6 +128,7 @@ Keep personal donor details separate from shared dog timelines. A donor sponsori
 - Personal donor impact summaries.
 - Volunteer and donor achievements and opt-in recognition.
 - Shareable ambassador fundraising campaigns.
+- Downloadable social recognition cards (square and story) with an opt-in share action and public dog/campaign links. Derive donor achievements from confirmed, non-refunded allocations and distinguish funding from verified outcomes. Derive volunteer recognition from explicitly public activity; never include private records or donor identity without consent. The demo uses labeled simulated events and browser-generated PNGs. Real social link previews and signed verifiable achievements can be added after the server ledger is available.
 
 Derive achievements from confirmed donations and verified outcomes. No fabricated donations, unverified impact counters or public rankings without consent.
 
