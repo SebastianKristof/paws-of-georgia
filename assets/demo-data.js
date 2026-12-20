@@ -26,10 +26,10 @@ const seedRecords=[
  {id:'demo-luna-vet',dog:'luna',need:'exam',units:1,amount:15,spentAmount:15,stage:2,sample:true,donorId:'demo-donor-alex',at:'2026-12-19T09:30:00Z'}
 ];
 const seedEvents=[
- {id:'example-food',dog:'pooled',type:'verified',title:'Food delivered',note:'Example: one 20 kg bag purchased for 70 GEL and delivered to the foster group. Demonstration only, not a real invoice.',visibility:'public',at:'2026-12-18T15:30:00Z',photos:[],allocation:'demo-food',sample:true},
- {id:'luna-rescue',dog:'luna',type:'milestone',title:'Rescued from the street',note:'In this example, Luna was taken to a safe place by a volunteer.',visibility:'public',at:'2026-12-18T14:00:00Z',photos:[dogConfig.luna.photo],sample:true},
- {id:'luna-foster',dog:'luna',type:'milestone',title:'Settled into foster care',note:'Luna has a quiet place to rest while her next care needs are funded.',visibility:'public',at:'2026-12-19T10:00:00Z',photos:[],sample:true},
+ {id:'example-food',createdBy:'demo-coordinator-mariam',dog:'pooled',type:'verified',title:'Food delivered',note:'Example: one 20 kg bag purchased for 70 GEL and delivered to the foster group. Demonstration only, not a real invoice.',visibility:'public',at:'2026-12-18T15:30:00Z',photos:[],allocation:'demo-food',sample:true},
+ {id:'luna-rescue',createdBy:'demo-caregiver-nino',dog:'luna',type:'milestone',title:'Rescued from the street',note:'In this example, Luna was taken to a safe place by a volunteer.',visibility:'public',at:'2026-12-18T14:00:00Z',photos:[dogConfig.luna.photo],sample:true},
+ {id:'luna-foster',createdBy:'demo-caregiver-nino',dog:'luna',type:'milestone',title:'Settled into foster care',note:'Luna has a quiet place to rest while her next care needs are funded.',visibility:'public',at:'2026-12-19T10:00:00Z',photos:[],sample:true},
  {id:'luna-vet',dog:'luna',type:'spent',title:'Veterinary visit recorded',note:'Example expense: initial examination for Luna. The outcome is awaiting coordinator verification.',visibility:'supporters',at:'2026-12-19T13:00:00Z',photos:[],allocation:'demo-luna-vet',sample:true},
- {id:'milo-rescue',dog:'milo',type:'milestone',title:'Rescued from the street',note:'Milo needs a longer-term foster placement.',visibility:'public',at:'2026-12-18T12:00:00Z',photos:[dogConfig.milo.photo],sample:true},
- {id:'sunny-medical',dog:'sunny',type:'milestone',title:'Medical readiness reached',note:'Sunny’s illustrative profile is ready to begin travel preparation.',visibility:'public',at:'2026-12-19T11:00:00Z',photos:[dogConfig.sunny.photo],sample:true}
+ {id:'milo-rescue',createdBy:'demo-caregiver-nino',dog:'milo',type:'milestone',title:'Rescued from the street',note:'Milo needs a longer-term foster placement.',visibility:'public',at:'2026-12-18T12:00:00Z',photos:[dogConfig.milo.photo],sample:true},
+ {id:'sunny-medical',createdBy:'demo-caregiver-nino',dog:'sunny',type:'milestone',title:'Medical readiness reached',note:'Sunny’s illustrative profile is ready to begin travel preparation.',visibility:'public',at:'2026-12-19T11:00:00Z',photos:[dogConfig.sunny.photo],sample:true}
 ];

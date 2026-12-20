@@ -7,7 +7,7 @@ const root = path.resolve(__dirname, '..');
 const files = new Map([
   ['/index.html', 'text/html; charset=utf-8'],
   ['/assets/styles.css', 'text/css; charset=utf-8'],
-  ...['demo-store', 'demo-data', 'catalog', 'impact', 'router']
+  ...['demo-store', 'demo-data', 'catalog', 'impact', 'badges', 'router']
     .map(name => ['/assets/' + name + '.js', 'text/javascript; charset=utf-8'])
 ]);
 const routeConfig = require('../vercel.json');

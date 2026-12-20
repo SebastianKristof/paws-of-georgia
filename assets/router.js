@@ -8,6 +8,7 @@ const routePolicy = {
   '/hall-of-fame': { page:'fame', title:'Hall of Fame' },
   '/transparency': { page:'transparency', title:'Transparency' },
   '/members': { page:'members', title:'Member access' },
+  '/members/badges': { page:'badges', title:'My badges', roles:['donor','caregiver','coordinator'] },
   '/members/impact': { page:'impact', title:'My impact', roles:['donor'] },
   '/members/caregiver': { page:'caregiver', title:'Caregiver studio', roles:['caregiver','coordinator'] }
 };
@@ -57,12 +58,13 @@ function renderRoute(){
   if(route.page==='members'){
     const requested=url.searchParams.get('next'),requestedRoute=requested?routeFor(requested.split('?')[0]):null;
     q('#member-intro-text').textContent=requestedRoute?.roles
-      ?'This workspace requires '+(requestedRoute.roles.includes('donor')?'a donor account':'a caregiver or coordinator account')+'. Choose a demo role below.'
+      ?'This workspace requires '+(requestedRoute.page==='badges'?'a member account':requestedRoute.roles.includes('donor')?'a donor account':'a caregiver or coordinator account')+'. Choose a demo role below.'
       :'Choose a role to explore how the platform works. No real account or credentials are required.';
   }
   if(route.page==='dog')renderDogDialog(route.dog,url.searchParams.get('view')==='supporters'?'supporters':'public');
   else {openedDog=null;q('#dog-detail-content').innerHTML=''}
   renderImpact();renderDogCards();
+  if(route.page==='badges'){q('#badge-fallback').hidden=true;renderBadges()}else q('#badge-list').innerHTML='';
   if(route.page==='caregiver'){
     const dog=url.searchParams.get('dog'),allocation=recordById(url.searchParams.get('allocation'));
     if(dogConfig[dog]||dog==='pooled')q('#care-dog').value=dog;
