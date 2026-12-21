@@ -7,8 +7,10 @@ const root = path.resolve(__dirname, '..');
 const files = new Map([
   ['/index.html', 'text/html; charset=utf-8'],
   ['/assets/styles.css', 'text/css; charset=utf-8'],
-  ...['demo-store', 'demo-data', 'catalog', 'impact', 'badges', 'router']
-    .map(name => ['/assets/' + name + '.js', 'text/javascript; charset=utf-8'])
+  ...['demo-store', 'demo-data', 'catalog', 'impact', 'badges', 'router'].map(name => [
+    '/assets/' + name + '.js',
+    'text/javascript; charset=utf-8',
+  ]),
 ]);
 const routeConfig = require('../vercel.json');
 const routePatterns = routeConfig.rewrites
@@ -18,7 +20,10 @@ const routePatterns = routeConfig.rewrites
 function createServer() {
   return http.createServer(async (req, res) => {
     const finish = (status, text) => {
-      res.writeHead(status, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.writeHead(status, {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Cache-Control': 'no-store',
+      });
       res.end(req.method === 'HEAD' ? undefined : text);
     };
     if (req.method !== 'GET' && req.method !== 'HEAD') {
@@ -27,15 +32,17 @@ function createServer() {
     }
     try {
       const pathname = new URL(req.url, 'http://127.0.0.1').pathname;
-      const file = pathname === '/' || routePatterns.some(pattern => pattern.test(pathname))
-        ? '/index.html' : pathname;
+      const file =
+        pathname === '/' || routePatterns.some(pattern => pattern.test(pathname))
+          ? '/index.html'
+          : pathname;
       if (!files.has(file)) return finish(404, 'Not found');
       const body = await fs.readFile(path.join(root, file));
       res.writeHead(200, {
         'Content-Type': files.get(file),
         'Cache-Control': 'no-store',
         'X-Content-Type-Options': 'nosniff',
-        'Content-Length': body.byteLength
+        'Content-Length': body.byteLength,
       });
       res.end(req.method === 'HEAD' ? undefined : body);
     } catch {
@@ -51,7 +58,8 @@ if (require.main === module) {
     process.exitCode = 1;
   } else {
     createServer().listen(port, '127.0.0.1', () =>
-      console.log('Paws of Georgia demo: http://127.0.0.1:' + port));
+      console.log('Paws of Georgia demo: http://127.0.0.1:' + port),
+    );
   }
 }
 module.exports = { createServer };

@@ -9,7 +9,16 @@ async function main() {
   });
   try {
     const base = 'http://127.0.0.1:' + server.address().port;
-    for (const route of ['/', '/give', '/dogs', '/dogs/luna?view=supporters', '/members', '/members/impact', '/members/badges', '/members/caregiver?dog=milo']) {
+    for (const route of [
+      '/',
+      '/give',
+      '/dogs',
+      '/dogs/luna?view=supporters',
+      '/members',
+      '/members/impact',
+      '/members/badges',
+      '/members/caregiver?dog=milo',
+    ]) {
       const response = await fetch(base + route);
       assert.equal(response.status, 200, route);
       assert.match(await response.text(), /Paws of Georgia/, route);
@@ -19,7 +28,13 @@ async function main() {
       assert.equal(response.status, 200, file);
       assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
     }
-    for (const forbidden of ['/.git/config', '/.env', '/README.md', '/assets/invalid.js', '/assets/%2e%2e/.git/config']) {
+    for (const forbidden of [
+      '/.git/config',
+      '/.env',
+      '/README.md',
+      '/assets/invalid.js',
+      '/assets/%2e%2e/.git/config',
+    ]) {
       assert.equal((await fetch(base + forbidden)).status, 404, forbidden);
     }
     assert.equal((await fetch(base + '/', { method: 'POST' })).status, 405);
@@ -32,4 +47,7 @@ async function main() {
     await new Promise(resolve => server.close(resolve));
   }
 }
-main().catch(error => { console.error(error); process.exitCode = 1; });
+main().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
