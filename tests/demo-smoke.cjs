@@ -53,4 +53,12 @@ run("openAllocation('demo-luna-bed')");assert.match(nodes.get('#dialog-body').in
 run("PawsAuth.signOut();navigate('/dogs/milo?view=supporters')");
 assert.doesNotMatch(nodes.get('#dog-detail-content').innerHTML,/Settled in/);
 assert.equal(sections.filter(s=>!s.hidden).length,1);assert.equal(nodes.get('#badge-list').innerHTML,'');
-console.log('Demo smoke tests passed: routing, access roles, sponsor timeline, allocation, expense, verification and shareable badges.');
+// Values rendered into the page are escaped, so injected markup stays inert text.
+const payload='<img src=x onerror=alert(1)>';
+run("fame.volunteers.rows.push(["+JSON.stringify(payload)+",'x','y']);fameTab='volunteers';renderFame()");
+assert.doesNotMatch(nodes.get('#fame-list').innerHTML,/<img/);assert.match(nodes.get('#fame-list').innerHTML,/&lt;img src=x/);
+run("needs[0].name="+JSON.stringify(payload)+";filter='all';renderNeeds()");
+assert.doesNotMatch(nodes.get('#need-list').innerHTML,/<img/);
+run("dogConfig.luna.bio="+JSON.stringify(payload)+";navigate('/dogs/luna')");
+assert.doesNotMatch(nodes.get('#dog-detail-content').innerHTML,/<img src=x/);
+console.log('Demo smoke tests passed: routing, access roles, sponsor timeline, allocation, expense, verification, shareable badges and HTML escaping.');

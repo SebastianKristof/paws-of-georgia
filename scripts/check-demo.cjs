@@ -22,4 +22,16 @@ const config = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'
 for (const route of ['/dogs/:dog', '/members/:page', '/members', '/give', '/dogs', '/fundraise', '/hall-of-fame', '/transparency']) {
   assert.ok(config.rewrites.some(rule => rule.source === route && rule.destination === '/index.html'), 'Missing app rewrite: ' + route);
 }
-console.log('Demo source checks passed: JS syntax, HTML IDs, resources and route rewrites.');
+// XSS hardening: the page must keep a Content Security Policy that blocks inline
+// scripts, and markup must not reintroduce inline event handlers or inline <script>.
+const cspMeta = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/);
+assert.ok(cspMeta, 'Missing Content Security Policy meta tag');
+assert.match(cspMeta[1], /script-src 'self'(;|$)/, 'CSP must restrict scripts to same-origin files');
+assert.doesNotMatch(cspMeta[1], /script-src[^;]*'unsafe-(inline|eval)'/, 'CSP must not allow inline or eval scripts');
+const cspHeader = (config.headers || []).flatMap(rule => rule.headers).find(h => h.key === 'Content-Security-Policy');
+assert.ok(cspHeader && cspHeader.value.startsWith(cspMeta[1]), 'vercel.json CSP header must match the meta tag');
+assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)/i, 'Inline <script> blocks are blocked by CSP');
+for (const file of ['index.html', ...['catalog', 'impact', 'badges', 'router'].map(n => 'assets/' + n + '.js')]) {
+  assert.doesNotMatch(fs.readFileSync(path.join(root, file), 'utf8'), /\son[a-z]+=["\\]/i, 'Inline event handler in ' + file + ' (use data-action)');
+}
+console.log('Demo source checks passed: JS syntax, HTML IDs, resources, route rewrites and CSP.');
