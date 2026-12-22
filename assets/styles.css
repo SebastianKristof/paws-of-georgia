@@ -22,8 +22,8 @@
 /* Dog filters */
 #dog-tabs{margin-bottom:10px}#dog-filter-status{margin:0 0 14px;font-size:13px}.tab-count{opacity:.75;margin-left:3px}
 
-/* Languages */
-.language{border:1px solid #acbdac;border-radius:8px;background:var(--paper);color:var(--green);font-size:13px;font-weight:700;padding:8px 6px;max-width:112px}.language:focus-visible{outline:3px solid #d87b40;outline-offset:3px}
+/* Languages. The menu draws its own arrow, because browsers push theirs against the edge. */
+.language{border:1px solid #acbdac;border-radius:8px;background:var(--paper);color:var(--green);font-size:13px;font-weight:700;padding:8px 28px 8px 10px;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%231d513b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:10px 6px}.language:focus-visible{outline:3px solid #d87b40;outline-offset:3px}
 /* Georgian has no everyday capitals, and tight letter spacing hurts its rounded shapes. */
 :lang(ka) .pill,:lang(ka) .badge-award,:lang(ka) .badge-art small{text-transform:none}
 :lang(ka) h1,:lang(ka) h2,:lang(ka) h3{letter-spacing:-.02em!important}
@@ -31,5 +31,5 @@
 :is(:lang(ka),:lang(ru)) .hero h1{font-size:clamp(36px,4.9vw,60px);line-height:1.08;overflow-wrap:break-word}
 :is(:lang(ka),:lang(ru)) .btn{white-space:normal;text-align:center}
 :is(:lang(ka),:lang(ru)) .header-actions .btn{white-space:nowrap}
-@media(max-width:520px){.language{font-size:11px;padding:7px 3px;max-width:88px}}
+@media(max-width:520px){.language{font-size:11px;padding:7px 20px 7px 7px;background-position:right 7px center;background-size:9px 5.4px}}
 @media(max-width:1180px){:is(:lang(ka),:lang(ru)) .nav{height:auto;flex-wrap:wrap;padding-block:10px;gap:8px}:is(:lang(ka),:lang(ru)) .navlinks{order:3;width:100%;overflow-x:auto;white-space:nowrap;padding-block:5px}:is(:lang(ka),:lang(ru)) .header-actions{margin-left:auto}}
