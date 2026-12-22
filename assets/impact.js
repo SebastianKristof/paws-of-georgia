@@ -1,8 +1,10 @@
 /* Scoped donations, evidence, caregiver timeline and donor dashboard. */
 const copyData = x => JSON.parse(JSON.stringify(x));
-// Browsers that used the demo before photos moved into this repo still have the old
-// Pexels addresses in saved updates; point those at the local copies.
+// Browsers that used an earlier version of the demo still have old photo addresses in
+// saved updates (Pexels links, then local .jpg files); point those at the current files.
 const localPhoto = p => {
+  const old = /^\/assets\/photos\/([a-z]+)\.jpg$/.exec(p)?.[1];
+  if (old) return '/assets/photos/' + old + '.webp';
   const id = /^https:\/\/images\.pexels\.com\/photos\/(\d+)\//.exec(p)?.[1];
   const dog = { 9513912: 'luna', 16252668: 'milo', 11683908: 'sunny' }[id];
   return dog ? dogConfig[dog].photo : p;
@@ -54,7 +56,7 @@ const idOf = () =>
   'demo-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
 const safePhoto = p =>
   typeof p === 'string' &&
-  /^(data:image\/jpeg;base64,|\/assets\/photos\/[a-z]+\.jpg$)/.test(p);
+  /^(data:image\/jpeg;base64,|\/assets\/photos\/[a-z]+\.webp$)/.test(p);
 const savedImpact = (r, e) => PawsStore.write('pog-impact-v2', { records: r, events: e });
 const myRecords = () =>
   PawsAuth.has('donor') ? records.filter(r => r.donorId === PawsAuth.current().id) : [];

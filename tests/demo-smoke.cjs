@@ -142,9 +142,15 @@ assert.equal(run("canSeeSupporter('luna')"), true);
 assert.equal(run("canSeeSupporter('milo')"), false);
 assert.equal(
   run("localPhoto('https://images.pexels.com/photos/9513912/pexels-photo-9513912.jpeg?w=720')"),
-  '/assets/photos/luna.jpg',
+  '/assets/photos/luna.webp',
 );
-assert.equal(run("safePhoto('/assets/photos/luna.jpg')"), true);
+assert.equal(run("localPhoto('/assets/photos/milo.jpg')"), '/assets/photos/milo.webp');
+assert.equal(
+  run("localPhoto('data:image/jpeg;base64,AAAA')"),
+  'data:image/jpeg;base64,AAAA',
+  'Uploaded photos stay as they are',
+);
+assert.equal(run("safePhoto('/assets/photos/luna.webp')"), true);
 assert.equal(run("safePhoto('https://example.com/photo.jpg')"), false);
 run("navigate('/dogs/milo?view=supporters')");
 assert.match(nodes.get('#dog-detail-content').innerHTML, /Members-only updates/);

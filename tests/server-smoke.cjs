@@ -39,9 +39,9 @@ async function main() {
       assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
     }
     for (const name of ['hero', 'luna', 'milo', 'sunny']) {
-      const response = await fetch(base + '/assets/photos/' + name + '.jpg');
+      const response = await fetch(base + '/assets/photos/' + name + '.webp');
       assert.equal(response.status, 200, name);
-      assert.equal(response.headers.get('content-type'), 'image/jpeg');
+      assert.equal(response.headers.get('content-type'), 'image/webp');
     }
     for (const forbidden of [
       '/.git/config',

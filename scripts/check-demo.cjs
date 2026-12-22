@@ -17,7 +17,7 @@ for (const resource of resources) {
 }
 // Photos are stored in this repo, not loaded from another website.
 const demoData = fs.readFileSync(path.join(root, 'assets/demo-data.js'), 'utf8');
-const photos = [...(html + demoData).matchAll(/\/assets\/photos\/[a-z]+\.jpg/g)].map(m => m[0]);
+const photos = [...(html + demoData).matchAll(/\/assets\/photos\/[a-z]+\.webp/g)].map(m => m[0]);
 assert.ok(photos.length >= 7, 'Expected the dog photos to be local files');
 for (const photo of photos) {
   assert.ok(fs.existsSync(path.join(root, photo)), 'Missing photo: ' + photo);
