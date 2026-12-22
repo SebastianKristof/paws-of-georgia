@@ -56,7 +56,7 @@ To correct a translation, open `assets/lang-ka.js` (Georgian) or `assets/lang-ru
 - `assets/impact.js`: allocation tracking, dog timelines, caregiver editor and transitions.
 - `assets/badges.js`: derived achievements, privacy-safe share text and square/story PNG generation.
 - `assets/router.js`: navigation and explicit member access policy.
-- `vercel.json`: direct-link routing for static deployment.
+- `vercel.json`: sends every page address to `index.html`, so a new page only needs adding to `assets/router.js`.
 
 ## Local development (no credentials or cloud account)
 
