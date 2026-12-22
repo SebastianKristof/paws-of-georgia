@@ -7,6 +7,7 @@ This is a static, synthetic-data demo of a dog rescue and fundraising platform. 
 - `index.html` — shared page shell; `assets/styles.css` — responsive UI.
 - `assets/router.js` — public/member routes and simulated role gates.
 - `assets/demo-store.js`, `assets/demo-data.js` — local persistence, demo accounts and fixtures.
+- `assets/i18n.js` — language switcher and `tr()`; `assets/lang-ka.js`, `assets/lang-ru.js` — Georgian and Russian text (every new visible string needs both).
 - `assets/catalog.js` — funding catalog and recognition; `assets/impact.js` — donations, dog timelines and caregiver updates.
 - `assets/badges.js` — derived demo achievements, social links and PNG export.
 - `scripts/`, `tests/` — local server and regression checks; `vercel.json` — deployment routes.

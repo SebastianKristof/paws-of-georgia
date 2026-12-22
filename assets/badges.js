@@ -1,21 +1,21 @@
 /* Achievement rules and shareable, privacy-safe demo cards.
    Production: derive from verified server events, not browser state. */
 const badgeThemes = {
-  supporter: { name: 'Paws of Georgia Supporter', icon: '♥', color: '#1d513b' },
-  food: { name: 'Food Hero', icon: '🥣', color: '#855330' },
-  foster: { name: 'Foster Guardian', icon: '🏠', color: '#1d513b' },
-  medical: { name: 'Care Champion', icon: '✚', color: '#286a65' },
-  travel: { name: 'Journey Sponsor', icon: '✈', color: '#375775' },
-  adoption: { name: 'Forever Home Hero', icon: '♥', color: '#855330' },
-  caregiver: { name: 'Care Champion', icon: '🐾', color: '#286a65' },
-  coordinator: { name: 'Impact Verifier', icon: '✓', color: '#375775' },
+  supporter: { name: msg('Paws of Georgia Supporter'), icon: '♥', color: '#1d513b' },
+  food: { name: msg('Food Hero'), icon: '🥣', color: '#855330' },
+  foster: { name: msg('Foster Guardian'), icon: '🏠', color: '#1d513b' },
+  medical: { name: msg('Care Champion'), icon: '✚', color: '#286a65' },
+  travel: { name: msg('Journey Sponsor'), icon: '✈', color: '#375775' },
+  adoption: { name: msg('Forever Home Hero'), icon: '♥', color: '#855330' },
+  caregiver: { name: msg('Care Champion'), icon: '🐾', color: '#286a65' },
+  coordinator: { name: msg('Impact Verifier'), icon: '✓', color: '#375775' },
 };
 function achievementsFor(account, allocations, events) {
   if (!account) return [];
   const result = [];
   const add = (kind, id, headline, detail, dog = null) => {
     const theme = badgeThemes[kind];
-    result.push({ ...theme, id, headline, detail, dog: dogConfig[dog] ? dog : null });
+    result.push({ ...theme, name: tr(theme.name), id, headline, detail, dog: dogConfig[dog] ? dog : null });
   };
   const quantity = rs => rs.reduce((n, r) => n + Math.max(0, Number(r.units) || 0), 0);
   if (account.role === 'donor') {
@@ -26,8 +26,8 @@ function achievementsFor(account, allocations, events) {
       add(
         'supporter',
         'supporter',
-        'I support Georgia’s street dogs',
-        'Every contribution helps make rescue possible.',
+        tr('I support Georgia’s street dogs'),
+        tr('Every contribution helps make rescue possible.'),
       );
     const food = mine.filter(r => r.need === 'food');
     if (food.length) {
@@ -35,14 +35,17 @@ function achievementsFor(account, allocations, events) {
       add(
         'food',
         'food',
-        `I sponsored ${bags * 20} kg of dog food`,
-        `${bags} bag${bags === 1 ? '' : 's'} of food funded in the demo.`,
+        tr('I sponsored {weight} kg of dog food', { weight: bags * 20 }),
+        tr(
+          '{n} bag of food funded in the demo.|{n} bags of food funded in the demo.',
+          { n: bags },
+        ),
       );
     }
     for (const dog of Object.keys(dogConfig)) {
       const rs = mine.filter(r => r.dog === dog);
       if (!rs.length) continue;
-      const d = dogConfig[dog],
+      const name = dogLabel(dog),
         foster = rs.filter(r => r.need === 'foster'),
         med = rs.filter(r => ['exam', 'chip', 'neuter'].includes(r.need)),
         travel = rs.filter(r => r.need === 'passport');
@@ -51,8 +54,11 @@ function achievementsFor(account, allocations, events) {
         add(
           'foster',
           'foster-' + dog,
-          `I sponsored ${nights} safe night${nights === 1 ? '' : 's'} for ${d.name}`,
-          'Foster care funded in the demo.',
+          tr('I sponsored {n} safe night for {dog}|I sponsored {n} safe nights for {dog}', {
+            n: nights,
+            dog: name,
+          }),
+          tr('Foster care funded in the demo.'),
           dog,
         );
       }
@@ -60,16 +66,16 @@ function achievementsFor(account, allocations, events) {
         add(
           'medical',
           'medical-' + dog,
-          `I sponsored ${d.name}’s veterinary care`,
-          'Medical care funded in the demo.',
+          tr('I sponsored {dog}’s veterinary care', { dog: name }),
+          tr('Medical care funded in the demo.'),
           dog,
         );
       if (travel.length)
         add(
           'travel',
           'travel-' + dog,
-          `I supported ${d.name}’s journey home`,
-          'Travel preparation funded in the demo.',
+          tr('I supported {dog}’s journey home', { dog: name }),
+          tr('Travel preparation funded in the demo.'),
           dog,
         );
       if (
@@ -84,8 +90,8 @@ function achievementsFor(account, allocations, events) {
         add(
           'adoption',
           'adoption-' + dog,
-          `I was part of ${d.name}’s rescue journey`,
-          'Adoption milestone recorded in the demo.',
+          tr('I was part of {dog}’s rescue journey', { dog: name }),
+          tr('Adoption milestone recorded in the demo.'),
           dog,
         );
     }
@@ -104,15 +110,17 @@ function achievementsFor(account, allocations, events) {
       add(
         'caregiver',
         'caregiver',
-        `I shared care updates for ${dogs.length} dog${dogs.length === 1 ? '' : 's'}`,
-        'Celebrating everyday volunteer care.',
+        tr('I shared care updates for {n} dog|I shared care updates for {n} dogs', {
+          n: dogs.length,
+        }),
+        tr('Celebrating everyday volunteer care.'),
       );
     if (account.role === 'coordinator' && mine.some(e => e.type === 'verified'))
       add(
         'coordinator',
         'coordinator',
-        'I helped verify a rescue outcome',
-        'Accountability matters in every rescue.',
+        tr('I helped verify a rescue outcome'),
+        tr('Accountability matters in every rescue.'),
       );
   }
   return result;
@@ -124,10 +132,9 @@ function badgePublicUrl(b) {
   return new URL(b.dog ? '/dogs/' + b.dog : '/give', location.origin).href;
 }
 function badgeShareText(b) {
-  return (
-    'Paws of Georgia demo — ' +
-    b.headline +
-    '. Illustrative achievement; no real donation or outcome claimed.'
+  return tr(
+    'Paws of Georgia demo — {headline}. Illustrative achievement; no real donation or outcome claimed.',
+    { headline: b.headline },
   );
 }
 function renderBadges() {
@@ -139,7 +146,9 @@ function renderBadges() {
     typeof navigator.share === 'function' &&
     typeof navigator.canShare === 'function' &&
     typeof File === 'function';
-  q('#badge-count').textContent = account ? badges.length + ' unlocked' : '';
+  q('#badge-count').textContent = account
+    ? tr('{count} unlocked', { count: badges.length })
+    : '';
   list.innerHTML = badges.length
     ? badges
         .map(b => {
@@ -153,8 +162,8 @@ function renderBadges() {
             (photo
               ? '<img class="badge-dog" src="' +
                 esc(photo) +
-                '" alt="Illustrative ' +
-                esc(dogConfig[b.dog].name) +
+                '" alt="' +
+                esc(tr('Illustrative {dog}', { dog: dogLabel(b.dog) })) +
                 '">'
               : '') +
             '<div class="badge-art-cover"><span class="badge-brand">PAWS OF GEORGIA</span><div class="badge-emblem">' +
@@ -165,21 +174,35 @@ function renderBadges() {
             esc(b.headline) +
             '</h3><p>' +
             esc(b.detail) +
-            '</p><small>DEMO · Illustrative achievement</small></div></div><div class="badge-actions"><div class="badge-buttons"><button class="btn small" data-badge-share="' +
+            '</p><small>' +
+            tr('DEMO · Illustrative achievement') +
+            '</small></div></div><div class="badge-actions"><div class="badge-buttons"><button class="btn small" data-badge-share="' +
             esc(b.id) +
-            '">Share link</button><button class="btn sec small" data-badge-download="' +
+            '">' +
+            tr('Share link') +
+            '</button><button class="btn sec small" data-badge-download="' +
             esc(b.id) +
-            '">Download PNG</button>' +
+            '">' +
+            tr('Download PNG') +
+            '</button>' +
             (fileShare
               ? '<button class="btn sec small" data-badge-image-share="' +
                 esc(b.id) +
-                '">Share image</button>'
+                '">' +
+                tr('Share image') +
+                '</button>'
               : '') +
-            '</div><div class="badge-options"><label>Image format <select aria-label="Image format for ' +
-            esc(b.name) +
+            '</div><div class="badge-options"><label>' +
+            tr('Image format') +
+            ' <select aria-label="' +
+            esc(tr('Image format for {badge}', { badge: b.name })) +
             '" data-badge-format="' +
             esc(b.id) +
-            '"><option value="square">Square post (1:1)</option><option value="story">Story (9:16)</option></select></label></div><div class="badge-social"><a href="https://www.facebook.com/sharer/sharer.php?u=' +
+            '"><option value="square">' +
+            tr('Square post (1:1)') +
+            '</option><option value="story">' +
+            tr('Story (9:16)') +
+            '</option></select></label></div><div class="badge-social"><a href="https://www.facebook.com/sharer/sharer.php?u=' +
             encodeURIComponent(url) +
             '" target="_blank" rel="noopener noreferrer">Facebook</a><a href="https://wa.me/?text=' +
             encodeURIComponent(copy + ' ' + url) +
@@ -187,14 +210,18 @@ function renderBadges() {
             encodeURIComponent(copy) +
             '&amp;url=' +
             encodeURIComponent(url) +
-            '" target="_blank" rel="noopener noreferrer">X</a></div><small class="muted">For Instagram, download the image and attach it to a post or story.</small></div></article>'
+            '" target="_blank" rel="noopener noreferrer">X</a></div><small class="muted">' +
+            tr('For Instagram, download the image and attach it to a post or story.') +
+            '</small></div></article>'
           );
         })
         .join('')
     : '<div class="notice">' +
       (account?.role === 'donor'
-        ? 'Make a simulated pledge to unlock your first badge.'
-        : 'Publish a public demo care update or verify a public outcome to unlock an achievement.') +
+        ? tr('Make a simulated pledge to unlock your first badge.')
+        : tr(
+            'Publish a public demo care update or verify a public outcome to unlock an achievement.',
+          )) +
       '</div>';
 }
 function badgeCopyLink(b) {
@@ -202,7 +229,7 @@ function badgeCopyLink(b) {
   if (navigator.clipboard?.writeText)
     navigator.clipboard
       .writeText(text)
-      .then(() => toast('Share text and link copied'))
+      .then(() => toast(tr('Share text and link copied')))
       .catch(() => showBadgeLink(text));
   else showBadgeLink(text);
 }
@@ -273,6 +300,8 @@ function drawBadgePaw(ctx, x, y, scale = 1) {
   ctx.fill();
   ctx.restore();
 }
+// Georgian normally has no capitals, and many fonts lack the capital letter shapes.
+const badgeCapitals = text => (language === 'ka' ? text : text.toUpperCase());
 async function createBadgePng(b, format) {
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
@@ -281,7 +310,7 @@ async function createBadgePng(b, format) {
     w = canvas.width,
     h = canvas.height,
     photo = await loadBadgePhoto(b);
-  if (!ctx) throw new Error('Image export is unavailable on this browser');
+  if (!ctx) throw new Error(tr('Image export is unavailable on this browser'));
   ctx.fillStyle = b.color;
   ctx.fillRect(0, 0, w, h);
   const grad = ctx.createLinearGradient(0, 0, 0, h);
@@ -322,7 +351,7 @@ async function createBadgePng(b, format) {
   drawBadgePaw(ctx, w / 2, center - 25, 1.45);
   ctx.fillStyle = '#e9dfca';
   ctx.font = '700 29px system-ui, sans-serif';
-  ctx.fillText(b.name.toUpperCase(), w / 2, center + 92);
+  ctx.fillText(badgeCapitals(b.name), w / 2, center + 92);
   ctx.fillStyle = '#fffdf5';
   ctx.font = '700 57px Georgia, serif';
   let next = drawBadgeLines(ctx, b.headline, w / 2, center + 165, w - 140, 70, 3);
@@ -333,7 +362,7 @@ async function createBadgePng(b, format) {
   ctx.font = '700 29px system-ui, sans-serif';
   drawBadgeLines(
     ctx,
-    'Help more dogs  •  ' + new URL(badgePublicUrl(b)).host,
+    tr('Help more dogs') + '  •  ' + new URL(badgePublicUrl(b)).host,
     w / 2,
     h - 140,
     w - 100,
@@ -342,10 +371,10 @@ async function createBadgePng(b, format) {
   );
   ctx.font = '22px system-ui, sans-serif';
   ctx.fillStyle = '#e9dfca';
-  ctx.fillText('DEMO · ILLUSTRATIVE ACHIEVEMENT', w / 2, h - 49);
+  ctx.fillText(badgeCapitals(tr('DEMO · Illustrative achievement')), w / 2, h - 49);
   return new Promise((resolve, reject) =>
     canvas.toBlob(
-      blob => (blob ? resolve(blob) : reject(new Error('Could not create PNG'))),
+      blob => (blob ? resolve(blob) : reject(new Error(tr('Could not create PNG')))),
       'image/png',
     ),
   );
@@ -353,7 +382,7 @@ async function createBadgePng(b, format) {
 async function downloadBadge(b, format, button) {
   try {
     button.disabled = true;
-    button.textContent = 'Creating PNG…';
+    button.textContent = tr('Creating PNG…');
     const blob = await createBadgePng(b, format),
       url = URL.createObjectURL(blob),
       a = document.createElement('a');
@@ -363,12 +392,12 @@ async function downloadBadge(b, format, button) {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    toast('PNG ready. Attach it to your social post.');
+    toast(tr('PNG ready. Attach it to your social post.'));
   } catch (error) {
-    toast(error.message || 'Could not export the image');
+    toast(error.message || tr('Could not export the image'));
   } finally {
     button.disabled = false;
-    button.textContent = 'Download PNG';
+    button.textContent = tr('Download PNG');
   }
 }
 async function shareBadgeImage(b, format, button) {
@@ -377,7 +406,7 @@ async function shareBadgeImage(b, format, button) {
     let file = badgeFiles.get(key);
     if (!file) {
       button.disabled = true;
-      button.textContent = 'Preparing image…';
+      button.textContent = tr('Preparing image…');
       file = new File(
         [await createBadgePng(b, format)],
         'paws-of-georgia-' + b.id + '-' + format + '.png',
@@ -385,20 +414,20 @@ async function shareBadgeImage(b, format, button) {
       );
       badgeFiles.set(key, file);
       // Canvas/image processing can outlive transient user activation.
-      button.textContent = 'Share prepared image';
+      button.textContent = tr('Share prepared image');
       button.disabled = false;
       if (!navigator.canShare({ files: [file] })) {
-        toast('Your device cannot share image files here. Download the PNG instead.');
-        button.textContent = 'Share image';
+        toast(tr('Your device cannot share image files here. Download the PNG instead.'));
+        button.textContent = tr('Share image');
         return;
       }
       if (!navigator.userActivation?.isActive) {
-        toast('Image prepared. Tap Share prepared image.');
+        toast(tr('Image prepared. Tap Share prepared image.'));
         return;
       }
     }
     if (!navigator.canShare({ files: [file] })) {
-      toast('Download the PNG to attach to your post.');
+      toast(tr('Download the PNG to attach to your post.'));
       return;
     }
     await navigator.share({
@@ -406,11 +435,11 @@ async function shareBadgeImage(b, format, button) {
       title: b.name,
       text: badgeShareText(b) + ' ' + badgePublicUrl(b),
     });
-    button.textContent = 'Share image';
+    button.textContent = tr('Share image');
   } catch (e) {
     if (e.name !== 'AbortError') {
-      button.textContent = 'Share prepared image';
-      toast('Tap again to share, or download the PNG.');
+      button.textContent = tr('Share prepared image');
+      toast(tr('Tap again to share, or download the PNG.'));
     }
   } finally {
     button.disabled = false;

@@ -23,7 +23,14 @@ async function main() {
       assert.equal(response.status, 200, route);
       assert.match(await response.text(), /Paws of Georgia/, route);
     }
-    for (const file of ['/assets/styles.css', '/assets/router.js', '/assets/badges.js']) {
+    for (const file of [
+      '/assets/styles.css',
+      '/assets/router.js',
+      '/assets/badges.js',
+      '/assets/i18n.js',
+      '/assets/lang-ka.js',
+      '/assets/lang-ru.js',
+    ]) {
       const response = await fetch(base + file);
       assert.equal(response.status, 200, file);
       assert.equal(response.headers.get('x-content-type-options'), 'nosniff');

@@ -2,6 +2,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const { execFileSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
@@ -76,4 +77,55 @@ for (const file of [
     'Inline event handler in ' + file + ' (use data-action)',
   );
 }
-console.log('Demo source checks passed: JS syntax, HTML IDs, resources, route rewrites and CSP.');
+// Every visible text needs a Georgian and a Russian version. Collect the English text
+// from the page, from tr('…') and msg('…') in the code, and from the example data.
+const read = name => fs.readFileSync(path.join(root, 'assets', name + '.js'), 'utf8');
+const english = new Set();
+const addPageText = text => {
+  const trimmed = text.replace(/^[\s←📷·]+|[\s→·]+$/gu, '');
+  if (/\p{L}/u.test(trimmed)) english.add(trimmed);
+};
+const body = html.slice(html.indexOf('<body>'));
+body
+  .replace(/<(\w+)\b[^>]*\btranslate="no"[^>]*>[\s\S]*?<\/\1>/g, '<br>')
+  .split(/<[^>]+>/)
+  .forEach(addPageText);
+for (const match of body.matchAll(/\b(?:aria-label|alt|placeholder)="([^"]+)"/g))
+  addPageText(match[1]);
+for (const name of ['router', 'catalog', 'impact', 'badges'])
+  for (const match of read(name).matchAll(/\b(?:tr|msg)\(\s*'([^']+)'/g)) english.add(match[1]);
+const data = vm.runInNewContext(
+  read('demo-store') +
+    read('demo-data') +
+    ';({ demoAccounts, needs, fame, dogConfig, milestoneNames, stages, seedEvents })',
+);
+const addData = (...texts) => texts.filter(text => /\p{L}/u.test(text)).forEach(t => english.add(t));
+for (const a of Object.values(data.demoAccounts)) addData(a.name, a.label);
+for (const n of data.needs) addData(n.name, n.desc, n.gel, n.unit);
+for (const f of Object.values(data.fame)) addData(f.title, f.desc, ...f.highlight, ...f.rows.flat());
+for (const d of Object.values(data.dogConfig)) addData(d.name, d.bio);
+for (const e of data.seedEvents) addData(e.title, e.note);
+addData(...data.milestoneNames, ...data.stages);
+const placeholders = text => [...new Set(text.match(/\{\w+\}/g) || [])].sort().join();
+for (const [file, variable, forms] of [
+  ['lang-ka', 'langKa', 1],
+  ['lang-ru', 'langRu', 3],
+]) {
+  const table = vm.runInNewContext(read(file) + ';' + variable);
+  const missing = [...english].filter(text => !Object.hasOwn(table, text));
+  assert.deepEqual(missing, [], 'Missing translations in assets/' + file + '.js');
+  const unused = Object.keys(table).filter(text => !english.has(text));
+  assert.deepEqual(unused, [], 'Unused translations in assets/' + file + '.js');
+  for (const [text, translated] of Object.entries(table)) {
+    assert.ok(translated.trim(), file + ' has an empty translation: ' + text);
+    assert.equal(placeholders(translated), placeholders(text), file + ' placeholders: ' + text);
+    assert.equal(
+      translated.split('|').length,
+      text.includes('|') ? forms : 1,
+      file + ' number forms: ' + text,
+    );
+  }
+}
+console.log(
+  'Demo source checks passed: JS syntax, HTML IDs, resources, route rewrites, CSP and translations.',
+);

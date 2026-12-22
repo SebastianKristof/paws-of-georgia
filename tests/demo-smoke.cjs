@@ -54,6 +54,8 @@ const document = {
     events[t].push(f);
   },
   body: { style: {} },
+  documentElement: {},
+  createTreeWalker: () => ({ nextNode: () => null }),
 };
 let current = new URL('https://test.example/');
 const location = {
@@ -92,8 +94,19 @@ const ctx = vm.createContext({
   console,
   setTimeout: () => 0,
   clearTimeout: () => {},
+  NodeFilter: { SHOW_TEXT: 4 },
 });
-for (const name of ['demo-store', 'demo-data', 'catalog', 'impact', 'badges', 'router'])
+for (const name of [
+  'demo-store',
+  'lang-ka',
+  'lang-ru',
+  'i18n',
+  'demo-data',
+  'catalog',
+  'impact',
+  'badges',
+  'router',
+])
   vm.runInContext(fs.readFileSync(path.join(root, 'assets', name + '.js'), 'utf8'), ctx, {
     filename: name + '.js',
   });
@@ -190,6 +203,29 @@ run("PawsAuth.signOut();navigate('/dogs/milo?view=supporters')");
 assert.doesNotMatch(nodes.get('#dog-detail-content').innerHTML, /Settled in/);
 assert.equal(sections.filter(s => !s.hidden).length, 1);
 assert.equal(nodes.get('#badge-list').innerHTML, '');
+// Languages: English by default, remembered when changed, with caregiver notes untouched.
+assert.equal(document.documentElement.lang, 'en');
+run("setLanguage('ru');PawsAuth.signIn('donor');navigate('/members/badges')");
+assert.equal(document.documentElement.lang, 'ru');
+assert.equal(memory.get('pog-language'), '"ru"');
+assert.match(document.title, /^Мои значки/);
+assert.match(nodes.get('#badge-list').innerHTML, /2 безопасные ночи \(Луна\)/);
+assert.deepEqual(
+  [1, 3, 5, 11, 21].map(n => run(`tr('{n} unit|{n} units', { n: ${n} })`)),
+  ['1 единица', '3 единицы', '5 единиц', '11 единиц', '21 единица'],
+);
+run("navigate('/members/impact')");
+assert.match(nodes.get('#my-updates').innerHTML, /Settled in</);
+run("openAllocation('demo-luna-bed')");
+assert.match(nodes.get('#dialog-body').innerHTML, /Расход записан · Одна безопасная ночь/);
+run("setLanguage('ka');navigate('/dogs/luna')");
+assert.match(nodes.get('#dog-detail-content').innerHTML, /ლუნა: გზა სახლისკენ/);
+assert.match(nodes.get('#dog-detail-content').innerHTML, /19 დეკ\. 2026/);
+run("setLanguage('unknown')");
+assert.equal(document.documentElement.lang, 'en');
+assert.match(nodes.get('#dog-detail-content').innerHTML, /Luna’s journey/);
+assert.equal(run("tr('{n} unit|{n} units', { n: 1 })"), '1 unit');
+run('PawsAuth.signOut()');
 // Values rendered into the page are escaped, so injected markup stays inert text.
 const payload = '<img src=x onerror=alert(1)>';
 run(
@@ -204,5 +240,5 @@ assert.doesNotMatch(nodes.get('#need-list').innerHTML, /<img/);
 run('dogConfig.luna.bio=' + JSON.stringify(payload) + ";navigate('/dogs/luna')");
 assert.doesNotMatch(nodes.get('#dog-detail-content').innerHTML, /<img src=x/);
 console.log(
-  'Demo smoke tests passed: routing, access roles, sponsor timeline, allocation, expense, verification, shareable badges and HTML escaping.',
+  'Demo smoke tests passed: routing, access roles, sponsor timeline, allocation, expense, verification, shareable badges, languages and HTML escaping.',
 );

@@ -7,10 +7,17 @@ const root = path.resolve(__dirname, '..');
 const files = new Map([
   ['/index.html', 'text/html; charset=utf-8'],
   ['/assets/styles.css', 'text/css; charset=utf-8'],
-  ...['demo-store', 'demo-data', 'catalog', 'impact', 'badges', 'router'].map(name => [
-    '/assets/' + name + '.js',
-    'text/javascript; charset=utf-8',
-  ]),
+  ...[
+    'demo-store',
+    'lang-ka',
+    'lang-ru',
+    'i18n',
+    'demo-data',
+    'catalog',
+    'impact',
+    'badges',
+    'router',
+  ].map(name => ['/assets/' + name + '.js', 'text/javascript; charset=utf-8']),
   ...['hero', 'luna', 'milo', 'sunny'].map(name => [
     '/assets/photos/' + name + '.jpg',
     'image/jpeg',
