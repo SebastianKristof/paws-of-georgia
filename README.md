@@ -42,6 +42,7 @@ Sign in and open **My badges** from the member bar. Achievements are derived fro
 
 - `index.html`: shared shell and page sections, routed by URL.
 - `assets/styles.css`: shared design and responsive page layout.
+- `assets/photos/`: stock dog photos stored in this repo; photographers are listed in [CREDITS.md](assets/photos/CREDITS.md).
 - `assets/demo-data.js`: replaceable example needs, dogs, allocations and timeline events.
 - `assets/demo-store.js`: local storage adapter and simulated account service.
 - `assets/catalog.js`: fundraising catalog, basket dialog, hall of fame, ambassador interactions.

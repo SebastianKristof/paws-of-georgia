@@ -14,6 +14,14 @@ assert.ok(resources.length >= 6, 'Expected modular scripts and stylesheet');
 for (const resource of resources) {
   assert.ok(fs.existsSync(path.join(root, resource)), 'Missing resource: ' + resource);
 }
+// Photos are stored in this repo, not loaded from another website.
+const demoData = fs.readFileSync(path.join(root, 'assets/demo-data.js'), 'utf8');
+const photos = [...(html + demoData).matchAll(/\/assets\/photos\/[a-z]+\.jpg/g)].map(m => m[0]);
+assert.ok(photos.length >= 7, 'Expected the dog photos to be local files');
+for (const photo of photos) {
+  assert.ok(fs.existsSync(path.join(root, photo)), 'Missing photo: ' + photo);
+}
+assert.doesNotMatch(html + demoData, /images\.pexels\.com/, 'Photos must not load from Pexels');
 for (const dir of ['assets', 'scripts', 'tests']) {
   for (const name of fs.readdirSync(path.join(root, dir))) {
     if (/\.(?:js|cjs)$/.test(name))

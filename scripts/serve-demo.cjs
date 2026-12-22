@@ -11,6 +11,10 @@ const files = new Map([
     '/assets/' + name + '.js',
     'text/javascript; charset=utf-8',
   ]),
+  ...['hero', 'luna', 'milo', 'sunny'].map(name => [
+    '/assets/photos/' + name + '.jpg',
+    'image/jpeg',
+  ]),
 ]);
 const routeConfig = require('../vercel.json');
 const routePatterns = routeConfig.rewrites
