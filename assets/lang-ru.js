@@ -57,7 +57,7 @@ const langRu = {
   'Every paw deserves':
     'Каждая лапа заслуживает',
   'a chance.':
-    'шанс.',
+    'шанса.',
   'Help volunteers get street dogs into safety. Choose exactly what to fund, from a bag of food to a safe place to sleep and the journey to a forever home.':
     'Помогите волонтёрам спасать уличных собак. Выберите сами, что оплатить: мешок корма, безопасный ночлег или дорогу к постоянному дому.',
   'Choose how to help':
@@ -75,9 +75,9 @@ const langRu = {
   'dogs in the example rescue cohort':
     'собак в примере группы спасения',
   'foster nights funded':
-    'оплаченных ночей на передержке',
+    'оплачено ночей на передержке',
   'bags of food funded':
-    'оплаченных мешков корма',
+    'оплачено мешков корма',
   'See your support in action':
     'Посмотрите, что даёт ваша помощь',
   'Sign in to follow sponsored dogs or post caregiver updates.':
@@ -225,7 +225,7 @@ const langRu = {
   'Needs a sponsor':
     'Нужен спонсор',
   'Future adoption':
-    'Скоро ищет дом',
+    'Скоро будет искать дом',
   'Illustrative mixed-breed dog':
     'Иллюстративное фото: беспородная собака',
   'Illustrative brown and white dog':
@@ -433,9 +433,9 @@ const langRu = {
   'Contributed':
     'Пожертвовано',
   'Dogs supported':
-    'Собак получили помощь',
+    'Поддержано собак',
   'Verified outcomes':
-    'Подтверждённых результатов',
+    'Подтверждено результатов',
   'All contributions':
     'Все пожертвования',
   'Dog sponsorships':
@@ -775,7 +775,7 @@ const langRu = {
   'Paws of Georgia Supporter':
     'Сторонник Paws of Georgia',
   'Food Hero':
-    'Герой кормления',
+    'Герой-кормилец',
   'Foster Guardian':
     'Хранитель передержки',
   'Care Champion':
@@ -785,7 +785,7 @@ const langRu = {
   'Forever Home Hero':
     'Герой нового дома',
   'Impact Verifier':
-    'Проверяющий результатов',
+    'Проверяющий результаты',
   'I support Georgia’s street dogs':
     'Я помогаю уличным собакам Грузии',
   'Every contribution helps make rescue possible.':

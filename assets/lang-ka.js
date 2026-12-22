@@ -70,7 +70,7 @@ const langKa = {
   'Example emergency campaign status':
     'გადაუდებელი კამპანიის სანიმუშო მდგომარეობა',
   'of $8,000 example goal':
-    'სანიმუშო მიზნიდან: $8,000',
+    'სანიმუშო მიზანი: $8,000',
   'dogs in the example rescue cohort':
     'ძაღლი გადასარჩენთა სანიმუშო ჯგუფში',
   'foster nights funded':
@@ -752,7 +752,7 @@ const langKa = {
   'Transparent unit costs':
     'გამჭვირვალე ფასები',
   'Example prices based on public Georgian retail and veterinary listings; room and volunteer rates need confirmation. USD prices use a planning exchange rate of approximately 2.7 GEL per dollar, rounded.':
-    'სანიმუშო ფასები ეყრდნობა საქართველოს მაღაზიებისა და ვეტკლინიკების საჯარო ფასებს; განთავსებისა და მოხალისეების ხარჯები დასაზუსტებელია. დოლარის ფასები დამრგვალებულია და სავარაუდო კურსით არის გამოთვლილი: დაახლოებით 2.7 ლარი ერთ დოლარში.',
+    'სანიმუშო ფასები ეყრდნობა საქართველოს მაღაზიებისა და ვეტკლინიკების საჯარო ფასებს; განთავსებისა და მოხალისეების ხარჯები დასაზუსტებელია. დოლარის ფასები დამრგვალებულია და სავარაუდო კურსით არის გამოთვლილი: დაახლოებით 2,7 ლარი ერთ დოლარში.',
   'Vet price reference':
     'ვეტერინარის ფასების წყარო',
   'Food price reference':
