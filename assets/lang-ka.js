@@ -219,6 +219,12 @@ const langKa = {
     '3 წლის · მხიარული · საშუალო ზომის',
   '4 years · sociable · medium size':
     '4 წლის · მეგობრული · საშუალო ზომის',
+  'Filter dogs':
+    'ძაღლების გაფილტვრა',
+  'Showing {count} of {total} dogs':
+    'ნაჩვენებია {count} ძაღლი {total}-დან',
+  'No dogs match this filter right now.':
+    'ამ ფილტრით ძაღლი ახლა არ მოიძებნა.',
   'In foster care':
     'დროებით ოჯახში',
   'Needs a sponsor':

@@ -220,6 +220,12 @@ const langRu = {
     '3 года · игривый · средний размер',
   '4 years · sociable · medium size':
     '4 года · общительный · средний размер',
+  'Filter dogs':
+    'Фильтр собак',
+  'Showing {count} of {total} dogs':
+    'Показано собак: {count} из {total}',
+  'No dogs match this filter right now.':
+    'Сейчас нет собак, подходящих под этот фильтр.',
   'In foster care':
     'На передержке',
   'Needs a sponsor':
