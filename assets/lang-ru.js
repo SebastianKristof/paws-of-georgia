@@ -1,7 +1,7 @@
 /* Russian text. The first line of each pair is the English original: do not change it.
    The second line is the Russian translation: this is the part to correct.
    Keep words in {braces} as they are; the site fills them in.
-   Text with "|" lists the forms for 1, 2 and 5 (1 мешок|2 мешка|5 мешков). */
+   Text with "|" lists the forms for 1, 2 and 5 (1 пакет|2 пакета|5 пакетов). */
 const langRu = {
   // Header, member bar and footer
   'CONCEPT PREVIEW · Illustrative prices, dogs and activity · No real donations collected':
@@ -59,7 +59,7 @@ const langRu = {
   'a chance.':
     'шанса.',
   'Help volunteers get street dogs into safety. Choose exactly what to fund, from a bag of food to a safe place to sleep and the journey to a forever home.':
-    'Помогите волонтёрам спасать уличных собак. Выберите сами, что оплатить: мешок корма, безопасный ночлег или дорогу к постоянному дому.',
+    'Помогите волонтёрам спасать уличных собак. Выберите сами, что оплатить: пакет корма, безопасный ночлег или дорогу к постоянному дому.',
   'Choose how to help':
     'Выбрать, как помочь',
   'Start a fundraiser':
@@ -77,7 +77,7 @@ const langRu = {
   'foster nights funded':
     'оплачено ночей на передержке',
   'bags of food funded':
-    'оплачено мешков корма',
+    'оплачено пакетов корма',
   'See your support in action':
     'Посмотрите, что даёт ваша помощь',
   'Sign in to follow sponsored dogs or post caregiver updates.':
@@ -117,13 +117,13 @@ const langRu = {
   'Add to basket':
     'В корзину',
   'A bag of food':
-    'Мешок корма',
+    'Пакет корма',
   '20 kg of dry food for several rescued dogs.':
     '20 кг сухого корма для нескольких спасённых собак.',
   '70 GEL / bag':
-    '70 лари / мешок',
+    '70 лари / пакет',
   'bags':
-    'мешков',
+    'пакетов',
   'One safe night':
     'Одна безопасная ночь',
   'A foster or boarding place away from the street.':
@@ -341,7 +341,7 @@ const langRu = {
   'Food delivered':
     'Корм доставлен',
   'Example: one 20 kg bag purchased for 70 GEL and delivered to the foster group. Demonstration only, not a real invoice.':
-    'Пример: один мешок 20 кг куплен за 70 лари и передан группе передержки. Это демонстрация, а не настоящий счёт.',
+    'Пример: один пакет 20 кг куплен за 70 лари и передан группе передержки. Это демонстрация, а не настоящий счёт.',
   'In this example, Luna was taken to a safe place by a volunteer.':
     'В этом примере волонтёр отвёз Луну в безопасное место.',
   'Settled into foster care':
@@ -705,7 +705,7 @@ const langRu = {
   'The people who give':
     'Те, кто жертвует',
   'Celebrating generosity, from one bag of food to a fully funded mission.':
-    'Мы ценим щедрость: от одного мешка корма до полностью оплаченной миссии.',
+    'Мы ценим щедрость: от одного пакета корма до полностью оплаченной миссии.',
   'Anonymous':
     'Аноним',
   '10 safe nights sponsored · example highlight':
@@ -793,7 +793,7 @@ const langRu = {
   'I sponsored {weight} kg of dog food':
     'Мой вклад: {weight} кг корма для собак',
   '{n} bag of food funded in the demo.|{n} bags of food funded in the demo.':
-    'В демо оплачен {n} мешок корма.|В демо оплачено {n} мешка корма.|В демо оплачено {n} мешков корма.',
+    'В демо оплачен {n} пакет корма.|В демо оплачено {n} пакета корма.|В демо оплачено {n} пакетов корма.',
   'I sponsored {n} safe night for {dog}|I sponsored {n} safe nights for {dog}':
     'Мой вклад: {n} безопасная ночь ({dog})|Мой вклад: {n} безопасные ночи ({dog})|Мой вклад: {n} безопасных ночей ({dog})',
   'Foster care funded in the demo.':
