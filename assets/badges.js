@@ -138,6 +138,7 @@ function badgeShareText(b) {
   );
 }
 function renderBadges() {
+  badgeFiles.clear();
   const list = q('#badge-list'),
     account = PawsAuth.current(),
     badges = currentBadges();

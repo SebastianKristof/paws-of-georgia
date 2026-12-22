@@ -112,6 +112,8 @@ const fame = {
 };
 /* Demonstration-only impact ledger & caregiver timeline. No network writes. */
 const dogConfig = {
+  // Without this, names built into JavaScript, such as "constructor", would pass as dogs.
+  __proto__: null,
   luna: {
     name: 'Luna',
     photo: '/assets/photos/luna.webp',
