@@ -114,24 +114,21 @@ const fame = {
 const dogConfig = {
   luna: {
     name: 'Luna',
-    photo:
-      'https://images.pexels.com/photos/9513912/pexels-photo-9513912.jpeg?auto=compress&cs=tinysrgb&w=720',
+    photo: '/assets/photos/luna.jpg',
     bio: '2 years · gentle · medium size',
     needs: { foster: 7, exam: 1, chip: 1, passport: 1 },
     baseStage: 2,
   },
   milo: {
     name: 'Milo',
-    photo:
-      'https://images.pexels.com/photos/16252668/pexels-photo-16252668.jpeg?auto=compress&cs=tinysrgb&w=720',
+    photo: '/assets/photos/milo.jpg',
     bio: '3 years · playful · medium size',
     needs: { foster: 14, exam: 1, chip: 1 },
     baseStage: 1,
   },
   sunny: {
     name: 'Sunny',
-    photo:
-      'https://images.pexels.com/photos/11683908/pexels-photo-11683908.jpeg?auto=compress&cs=tinysrgb&w=720',
+    photo: '/assets/photos/sunny.jpg',
     bio: '4 years · sociable · medium size',
     needs: { exam: 1, passport: 1, foster: 7 },
     baseStage: 3,
