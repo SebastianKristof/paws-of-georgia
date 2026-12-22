@@ -1,18 +1,6 @@
 {
   "rewrites": [
-    {"source":"/give","destination":"/index.html"},
-    {"source":"/dogs","destination":"/index.html"},
-    {"source":"/dogs/:dog","destination":"/index.html"},
-    {"source":"/fundraise","destination":"/index.html"},
-    {"source":"/hall-of-fame","destination":"/index.html"},
-    {"source":"/transparency","destination":"/index.html"},
-    {"source":"/members","destination":"/index.html"},
-    {"source":"/members/:page","destination":"/index.html"},
-    {"source":"/needs","destination":"/index.html"},
-    {"source":"/impact","destination":"/index.html"},
-    {"source":"/caregiver","destination":"/index.html"},
-    {"source":"/ambassador","destination":"/index.html"},
-    {"source":"/heroes","destination":"/index.html"}
+    {"source":"/((?!assets/)[^.]*)","destination":"/index.html"}
   ],
   "headers": [
     {

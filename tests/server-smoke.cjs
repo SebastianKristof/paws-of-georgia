@@ -18,6 +18,9 @@ async function main() {
       '/members/impact',
       '/members/badges',
       '/members/caregiver?dog=milo',
+      '/hall-of-fame/',
+      '/needs',
+      '/no-such-page',
     ]) {
       const response = await fetch(base + route);
       assert.equal(response.status, 200, route);

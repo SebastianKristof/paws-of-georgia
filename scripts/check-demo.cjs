@@ -30,21 +30,18 @@ for (const dir of ['assets', 'scripts', 'tests']) {
   }
 }
 const config = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'));
-for (const route of [
-  '/dogs/:dog',
-  '/members/:page',
-  '/members',
-  '/give',
-  '/dogs',
-  '/fundraise',
-  '/hall-of-fame',
-  '/transparency',
-]) {
-  assert.ok(
-    config.rewrites.some(rule => rule.source === route && rule.destination === '/index.html'),
-    'Missing app rewrite: ' + route,
-  );
-}
+// One rewrite sends every page address to index.html, so a page added to router.js needs
+// no change in vercel.json. Files (anything in /assets/ or with a dot) are left alone.
+assert.equal(config.rewrites.length, 1, 'Expected a single app rewrite');
+assert.equal(config.rewrites[0].destination, '/index.html');
+const rewritten = new RegExp('^' + config.rewrites[0].source + '$');
+const routerSource = fs.readFileSync(path.join(root, 'assets/router.js'), 'utf8');
+const routes = [...routerSource.matchAll(/^  '(\/[a-z/-]*)':/gm)].map(match => match[1]);
+assert.ok(routes.length >= 15, 'Expected to find the page addresses in router.js');
+for (const route of [...routes, '/dogs/luna', '/dogs/', '/new-page'])
+  assert.match(route, rewritten, 'Page address not sent to index.html');
+for (const file of ['/assets/router.js', '/assets/missing', '/README.md', '/.git/config'])
+  assert.doesNotMatch(file, rewritten, 'File address must not be sent to index.html');
 // XSS hardening: the page must keep a Content Security Policy that blocks inline
 // scripts, and markup must not reintroduce inline event handlers or inline <script>.
 const cspMeta = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/);

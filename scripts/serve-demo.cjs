@@ -26,7 +26,7 @@ const files = new Map([
 const routeConfig = require('../vercel.json');
 const routePatterns = routeConfig.rewrites
   .filter(rule => rule.destination === '/index.html')
-  .map(rule => new RegExp('^' + rule.source.replace(/:[A-Za-z]+/g, '[A-Za-z0-9_-]+') + '/?$'));
+  .map(rule => new RegExp('^' + rule.source + '$'));
 
 function createServer() {
   return http.createServer(async (req, res) => {
