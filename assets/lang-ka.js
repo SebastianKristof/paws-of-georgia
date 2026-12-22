@@ -199,6 +199,8 @@ const langKa = {
     'ჩემი წვლილის ნახვა',
   'Try posting a caregiver update':
     'სცადე მზრუნველის სიახლის გამოქვეყნება',
+  'Delete your demo donations, updates and basket from this device?':
+    'წაიშალოს შენი სადემონსტრაციო შემოწირულობები, განახლებები და კალათა ამ მოწყობილობიდან?',
   'Local example data reset':
     'დემოს მონაცემები საწყის მდგომარეობას დაუბრუნდა',
 

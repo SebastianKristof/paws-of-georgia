@@ -253,6 +253,39 @@ assert.equal(matching('sponsor'), 'sunny');
 run("PawsAuth.signIn('caregiver');publishEvent(eventSpec('milo','milestone','Moved in','public','',2))");
 assert.equal(matching('foster'), 'luna,milo');
 run('PawsAuth.signOut()');
+// A name built into JavaScript is not a dog.
+assert.equal(run("routeFor('/dogs/constructor').page"), 'notfound');
+// A donation or basket change saved by another tab is kept, not overwritten.
+run("resetDemo();PawsAuth.signIn('donor')");
+const stored = JSON.parse(memory.get('pog-impact-v2'));
+stored.records.push({ ...stored.records[0], id: 'other-tab', sample: false, units: 2, amount: 52 });
+memory.set('pog-impact-v2', JSON.stringify(stored));
+run("add('exam');confirmPledge()");
+const savedIds = JSON.parse(memory.get('pog-impact-v2')).records.map(r => r.id);
+assert.ok(savedIds.includes('other-tab'), 'Donation from another tab was lost');
+assert.equal(savedIds.length, 5);
+assert.equal(run('pledge.food + pledge.exam'), 3);
+run("add('exam')");
+memory.set('pog-cart', '{"food":1}');
+run('confirmPledge()');
+assert.equal(run('records.length'), 5, 'A basket changed in another tab must be shown first');
+run('confirmPledge()');
+assert.equal(run('records.length'), 6);
+// When storage is full, either the donation is saved and the basket emptied, or neither.
+run("add('exam')");
+const setItem = ctx.localStorage.setItem;
+ctx.localStorage.setItem = (key, value) => {
+  if (key === 'pog-impact-v2') throw new Error('Storage is full');
+  setItem(key, value);
+};
+run('confirmPledge()');
+ctx.localStorage.setItem = setItem;
+assert.equal(run('records.length'), 6);
+assert.equal(memory.get('pog-cart'), '{"exam":1}');
+run('confirmPledge()');
+assert.equal(run('records.length'), 7);
+assert.equal(memory.get('pog-cart'), '{}');
+run('resetDemo();PawsAuth.signOut()');
 // Values rendered into the page are escaped, so injected markup stays inert text.
 const payload = '<img src=x onerror=alert(1)>';
 run(

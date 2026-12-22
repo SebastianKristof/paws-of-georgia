@@ -154,7 +154,11 @@ function renderRoute() {
   if (route.page === 'badges') {
     q('#badge-fallback').hidden = true;
     renderBadges();
-  } else q('#badge-list').innerHTML = '';
+  } else {
+    q('#badge-list').innerHTML = '';
+    // Prepared badge images are about 1 MB each; free them when leaving the page.
+    badgeFiles.clear();
+  }
   if (route.page === 'caregiver') {
     const dog = url.searchParams.get('dog'),
       allocation = recordById(url.searchParams.get('allocation'));

@@ -11,13 +11,25 @@ const localPhoto = p => {
 };
 let records = copyData(seedRecords),
   careEvents = copyData(seedEvents);
-const saved = PawsStore.read('pog-impact-v2', null);
-if (saved && Array.isArray(saved.records) && Array.isArray(saved.events)) {
-  records = saved.records.map(r => ({ ...r, donorId: r.donorId || 'demo-donor-alex' }));
-  careEvents = saved.events.map(e =>
-    Array.isArray(e.photos) ? { ...e, photos: e.photos.map(localPhoto) } : e,
-  );
+function countPledges() {
+  pledge = {};
+  for (const r of records) if (!r.sample) pledge[r.need] = count(pledge, r.need) + count(r, 'units');
 }
+// The demo can be open in several tabs. Read what the other tabs saved before changing
+// anything, so that one tab never overwrites a donation or update made in another.
+function loadSaved() {
+  const saved = PawsStore.read('pog-impact-v2', null);
+  if (saved && Array.isArray(saved.records) && Array.isArray(saved.events)) {
+    records = saved.records.map(r => ({ ...r, donorId: r.donorId || 'demo-donor-alex' }));
+    careEvents = saved.events.map(e =>
+      Array.isArray(e.photos) ? { ...e, photos: e.photos.map(localPhoto) } : e,
+    );
+  }
+  countPledges();
+  // If the basket could not be saved, the copy in this tab is the only one.
+  if (cartSaved) cart = readCart();
+}
+loadSaved();
 let impactFilter = 'all',
   dogView = 'public',
   openedDog = null;
@@ -188,6 +200,7 @@ function renderSummary() {
 function add(id, dog = 'pooled') {
   const n = needById(id);
   if (!n) return;
+  loadSaved();
   if (availableUnits(dog, id) < 1) {
     toast(tr('All available units are already funded or selected.'));
     return;
@@ -264,8 +277,13 @@ function renderCart() {
         '</button>');
 }
 function change(key, by) {
+  loadSaved();
   const row = cartRows().find(r => r.key === key);
-  if (!row) return;
+  if (!row) {
+    renderSummary();
+    renderCart();
+    return;
+  }
   const next =
     by > 0
       ? row.units + Math.min(by, availableUnits(row.dog, row.need))
@@ -278,6 +296,14 @@ function change(key, by) {
   refreshDogPage();
 }
 function confirmPledge() {
+  const shown = JSON.stringify(cart);
+  loadSaved();
+  if (JSON.stringify(cart) !== shown) {
+    // Another tab changed the basket: show it again before donating.
+    renderSummary();
+    renderCart();
+    return;
+  }
   const selected = cartRows();
   if (!selected.length) return;
   if (!PawsAuth.has('donor')) {
@@ -312,17 +338,21 @@ function confirmPledge() {
       sample: false,
       createdBy: PawsAuth.current().id,
     }));
-  if (!savedImpact([...records, ...fresh], [...careEvents, ...updates])) {
+  // Empty the saved basket first. If the donation then cannot be saved, put the basket
+  // back, so the same basket can never be donated twice.
+  if (
+    !PawsStore.write('pog-cart', {}) ||
+    !savedImpact([...records, ...fresh], [...careEvents, ...updates])
+  ) {
+    persist();
     toast(tr('Unable to save demo data on this device. Try resetting the demo.'));
     return;
   }
   records.push(...fresh);
   careEvents.push(...updates);
-  selected.forEach(r => {
-    pledge[r.need] = count(pledge, r.need) + r.units;
-  });
+  countPledges();
   cart = {};
-  persist();
+  cartSaved = true;
   renderNeeds();
   renderSummary();
   renderImpact();
@@ -717,7 +747,9 @@ function refreshCare() {
     if (eligible.some(r => r.id === previous)) sel.value = previous;
     if (type === 'spent') {
       const r = recordById(sel.value) || eligible[0];
-      q('#care-expense').value = r ? r.amount : '';
+      // Keep an amount already typed for the same item.
+      if (sel.value !== previous || !q('#care-expense').value)
+        q('#care-expense').value = r ? r.amount : '';
       q('#care-expense').max = r ? r.amount : 10000;
     }
     q('#care-allocation-hint').textContent = eligible.length
@@ -840,6 +872,7 @@ function publishEvent(ev) {
     throw new Error(tr('Sign in as a caregiver to post an update.'));
   if (['spent', 'verified'].includes(ev.type) && !PawsAuth.has('coordinator'))
     throw new Error(tr('Only the coordinator can record and verify expenses.'));
+  loadSaved();
   let nextRecords = records;
   const r = recordById(ev.allocation);
   if (ev.type === 'spent' || ev.type === 'verified') {
@@ -1003,11 +1036,15 @@ document.addEventListener('click', e => {
 });
 function resetDemo() {
   cart = {};
-  pledge = {};
   records = copyData(seedRecords);
   careEvents = copyData(seedEvents);
+  countPledges();
   persist();
   savedImpact(records, careEvents);
+  renderSavedData();
+  toast(tr('Local example data reset'));
+}
+function renderSavedData() {
   renderNeeds();
   renderSummary();
   renderImpact();
@@ -1015,5 +1052,11 @@ function resetDemo() {
   renderDogCards();
   refreshDogPage();
   if (routeFor(location.pathname).page === 'badges') renderBadges();
-  toast(tr('Local example data reset'));
 }
+// Fires only when another tab saves something.
+window.addEventListener('storage', e => {
+  if (!['pog-impact-v2', 'pog-cart'].includes(e.key)) return;
+  loadSaved();
+  renderSavedData();
+  if (q('#dialog-body').querySelector('[data-action="confirm-pledge"]')) renderCart();
+});

@@ -1,6 +1,9 @@
 /* Shared catalog, dialogs and fundraising widgets. */
-let cart = PawsStore.read('pog-cart', {}),
-  pledge = PawsStore.read('pog-pledge', {});
+const readCart = () => Object(PawsStore.read('pog-cart', {}));
+let cart = readCart(),
+  cartSaved = true,
+  pledge = {}; // Units donated per need, counted from the donation records in impact.js.
+PawsStore.remove('pog-pledge'); // Saved separately by earlier versions of the demo.
 let filter = 'all',
   fameTab = 'volunteers',
   priorFocus = null,
@@ -10,8 +13,7 @@ const fmt = n => '$' + n.toLocaleString('en-US');
 const count = (data, id) => Math.max(0, Math.min(10000, Math.floor(Number(data[id]) || 0)));
 const sum = data => needs.reduce((t, n) => t + count(data, n.id) * n.usd, 0);
 const persist = () => {
-  PawsStore.write('pog-cart', cart);
-  PawsStore.write('pog-pledge', pledge);
+  cartSaved = PawsStore.write('pog-cart', cart);
 };
 function esc(s) {
   return String(s).replace(
@@ -77,12 +79,13 @@ function closeDialog() {
   q('#overlay').classList.remove('show');
   document.body.style.overflow = '';
   if (priorFocus) priorFocus.focus();
+  priorFocus = null;
 }
 q('#overlay').addEventListener('click', e => {
   if (e.target === q('#overlay')) closeDialog();
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') closeDialog();
+  if (e.key === 'Escape' && q('#overlay').classList.contains('show')) closeDialog();
   if (e.key === 'Tab' && q('#overlay').classList.contains('show')) {
     const f = [
       ...q('#dialog').querySelectorAll('button:not([disabled]),a[href],input:not([disabled])'),
@@ -166,7 +169,9 @@ const clickActions = {
   'close-dialog': () => closeDialog(),
   'confirm-pledge': () => confirmPledge(),
   'copy-mission': () => copyMission(),
-  'reset-demo': () => resetDemo(),
+  'reset-demo': () => {
+    if (confirm(tr('Delete your demo donations, updates and basket from this device?'))) resetDemo();
+  },
   'add-need': el => add(el.dataset.need),
 };
 document.addEventListener('click', e => {

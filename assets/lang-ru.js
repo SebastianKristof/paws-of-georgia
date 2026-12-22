@@ -200,6 +200,8 @@ const langRu = {
     'Посмотреть мой вклад',
   'Try posting a caregiver update':
     'Попробовать опубликовать новость опекуна',
+  'Delete your demo donations, updates and basket from this device?':
+    'Удалить с этого устройства ваши демонстрационные пожертвования, обновления и корзину?',
   'Local example data reset':
     'Данные демо сброшены',
 
