@@ -226,6 +226,27 @@ assert.equal(document.documentElement.lang, 'en');
 assert.match(nodes.get('#dog-detail-content').innerHTML, /Luna’s journey/);
 assert.equal(run("tr('{n} unit|{n} units', { n: 1 })"), '1 unit');
 run('PawsAuth.signOut()');
+// Dog filters follow the demo milestones and donations, and the address keeps the choice.
+run("resetDemo();navigate('/dogs')");
+const matching = name => run("dogsMatching('" + name + "').join()");
+assert.equal(matching('all'), 'luna,milo,sunny');
+assert.equal(matching('sponsor'), 'milo,sunny');
+assert.equal(matching('foster'), 'luna');
+assert.equal(matching('future'), 'sunny');
+assert.equal(matching('adopted'), '');
+assert.equal(run('currentDogFilter()'), 'all');
+run("navigate('/dogs?status=foster')");
+assert.equal(run('currentDogFilter()'), 'foster');
+assert.equal(nodes.get('#dog-filter-status').textContent, 'Showing 1 of 3 dogs');
+run("navigate('/dogs?status=adopted')");
+assert.equal(nodes.get('#dog-filter-status').textContent, 'No dogs match this filter right now.');
+run("navigate('/dogs?status=constructor')");
+assert.equal(run('currentDogFilter()'), 'all');
+run("PawsAuth.signIn('donor');add('foster','milo');confirmPledge()");
+assert.equal(matching('sponsor'), 'sunny');
+run("PawsAuth.signIn('caregiver');publishEvent(eventSpec('milo','milestone','Moved in','public','',2))");
+assert.equal(matching('foster'), 'luna,milo');
+run('PawsAuth.signOut()');
 // Values rendered into the page are escaped, so injected markup stays inert text.
 const payload = '<img src=x onerror=alert(1)>';
 run(
@@ -240,5 +261,5 @@ assert.doesNotMatch(nodes.get('#need-list').innerHTML, /<img/);
 run('dogConfig.luna.bio=' + JSON.stringify(payload) + ";navigate('/dogs/luna')");
 assert.doesNotMatch(nodes.get('#dog-detail-content').innerHTML, /<img src=x/);
 console.log(
-  'Demo smoke tests passed: routing, access roles, sponsor timeline, allocation, expense, verification, shareable badges, languages and HTML escaping.',
+  'Demo smoke tests passed: routing, access roles, sponsor timeline, allocation, expense, verification, shareable badges, languages, dog filters and HTML escaping.',
 );

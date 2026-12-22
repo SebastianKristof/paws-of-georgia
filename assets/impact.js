@@ -582,11 +582,65 @@ function renderImpact() {
         .join('')
     : '<p class="muted">' + tr('Sponsor a dog to start receiving updates here.') + '</p>';
 }
+const dogSupport = id => records.filter(r => r.dog === id).reduce((t, r) => t + r.amount, 0);
+// Filters on the dogs page. They follow the same demo milestones and donations as the
+// cards, and a dog can match more than one (for example, future adoption and no sponsor).
+const dogFilters = {
+  all: { matches: () => true },
+  future: {
+    label: msg('Future adoption'),
+    matches: id => stageOfDog(id) >= 3 && stageOfDog(id) < 5,
+  },
+  foster: { label: msg('In foster care'), matches: id => stageOfDog(id) === 2 },
+  adopted: { label: msg('Adopted'), matches: id => stageOfDog(id) >= 5 },
+  sponsor: {
+    label: msg('Needs a sponsor'),
+    matches: id => stageOfDog(id) < 5 && !dogSupport(id),
+  },
+};
+const dogsMatching = name => Object.keys(dogConfig).filter(id => dogFilters[name].matches(id));
+// The chosen filter lives in the address (/dogs?status=foster), so it can be shared
+// and the browser's Back button works.
+function currentDogFilter() {
+  const name = new URLSearchParams(location.search).get('status');
+  return Object.hasOwn(dogFilters, name) ? name : 'all';
+}
+function renderDogFilters() {
+  const active = currentDogFilter(),
+    shown = dogsMatching(active);
+  q('#dog-tabs')
+    .querySelectorAll('[data-dog-filter]')
+    .forEach(b => {
+      const name = b.dataset.dogFilter;
+      b.classList.toggle('active', name === active);
+      b.setAttribute('aria-pressed', String(name === active));
+      b.querySelector('.tab-count').textContent = dogsMatching(name).length;
+    });
+  document.querySelectorAll('.dog[data-dog]').forEach(el => {
+    el.hidden = !shown.includes(el.dataset.dog);
+  });
+  q('#dog-filter-status').textContent = shown.length
+    ? tr('Showing {count} of {total} dogs', {
+        count: shown.length,
+        total: Object.keys(dogConfig).length,
+      })
+    : tr('No dogs match this filter right now.');
+}
+q('#dog-tabs').addEventListener('click', e => {
+  const name = e.target.closest('[data-dog-filter]')?.dataset.dogFilter;
+  if (!name || name === currentDogFilter()) return;
+  navigate('/dogs' + (name === 'all' ? '' : '?status=' + name), { scroll: false });
+});
 function renderDogCards() {
+  renderDogFilters();
   document.querySelectorAll('.dog[data-dog]').forEach(el => {
     const id = el.dataset.dog,
       stage = stageOfDog(id),
-      amount = records.filter(r => r.dog === id).reduce((t, r) => t + r.amount, 0);
+      amount = dogSupport(id);
+    el.querySelector('.dog-pills').innerHTML = Object.values(dogFilters)
+      .filter(f => f.label && f.matches(id))
+      .map(f => '<span class="pill">' + esc(tr(f.label)) + '</span>')
+      .join('');
     const next = el.querySelector('.dog-next'),
       steps = el.querySelector('.steps'),
       support = el.querySelector('.dog-support');

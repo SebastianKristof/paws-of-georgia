@@ -18,7 +18,7 @@ The repository is public; its license is undecided. Please agree contribution te
 | --- | --- |
 | / | Public emergency campaign |
 | /give | Public funding catalog with per-unit costs and basket |
-| /dogs, /dogs/:dog | Public dog directory and individual timeline; signed-in sponsors can view supporter updates |
+| /dogs, /dogs/:dog | Public dog directory (filter with `?status=sponsor`, `foster`, `future` or `adopted`) and individual timeline; signed-in sponsors can view supporter updates |
 | /fundraise | Public ambassador link generator |
 | /hall-of-fame | Public volunteer, donor and ambassador recognition |
 | /transparency | Public price references and reporting model |
