@@ -1,22 +1,22 @@
 /* Client-side routing and member access policy. Server authorization must replace
    these UI gates before real accounts, donations or evidence are introduced. */
 const routePolicy = {
-  '/': { page: 'home', title: 'Emergency rescue' },
-  '/give': { page: 'give', title: 'Give' },
-  '/dogs': { page: 'dogs', title: 'Meet the dogs' },
-  '/fundraise': { page: 'fundraise', title: 'Fundraise' },
-  '/hall-of-fame': { page: 'fame', title: 'Hall of Fame' },
-  '/transparency': { page: 'transparency', title: 'Transparency' },
-  '/members': { page: 'members', title: 'Member access' },
+  '/': { page: 'home', title: msg('Emergency rescue') },
+  '/give': { page: 'give', title: msg('Give') },
+  '/dogs': { page: 'dogs', title: msg('Meet the dogs') },
+  '/fundraise': { page: 'fundraise', title: msg('Fundraise') },
+  '/hall-of-fame': { page: 'fame', title: msg('Hall of Fame') },
+  '/transparency': { page: 'transparency', title: msg('Transparency') },
+  '/members': { page: 'members', title: msg('Member access') },
   '/members/badges': {
     page: 'badges',
-    title: 'My badges',
+    title: msg('My badges'),
     roles: ['donor', 'caregiver', 'coordinator'],
   },
-  '/members/impact': { page: 'impact', title: 'My impact', roles: ['donor'] },
+  '/members/impact': { page: 'impact', title: msg('My impact'), roles: ['donor'] },
   '/members/caregiver': {
     page: 'caregiver',
-    title: 'Caregiver studio',
+    title: msg('Caregiver studio'),
     roles: ['caregiver', 'coordinator'],
   },
 };
@@ -41,8 +41,8 @@ function routeFor(path) {
   const key = aliases[normalized] || normalized;
   const dog = key.match(/^\/dogs\/([a-z]+)$/);
   return dog && dogConfig[dog[1]]
-    ? { page: 'dog', title: dogConfig[dog[1]].name + '’s journey', dog: dog[1], path: key }
-    : { ...(routePolicy[key] || { page: 'notfound', title: 'Not found' }), path: key };
+    ? { page: 'dog', title: tr('{dog}’s journey', { dog: dogLabel(dog[1]) }), dog: dog[1], path: key }
+    : { ...(routePolicy[key] || { page: 'notfound', title: msg('Not found') }), path: key };
 }
 function defaultMemberRoute(account) {
   return account.role === 'donor' ? '/members/impact' : '/members/caregiver';
@@ -69,20 +69,28 @@ function requireMember(path, { checkout = false } = {}) {
 function renderMemberBar() {
   const account = PawsAuth.current();
   q('#member-bar').hidden = !account;
-  q('#account-link').textContent = account ? account.name + ' · ' + account.label : 'Sign in';
-  q('#member-name').textContent = account ? account.name + '’s account' : '';
-  q('#member-role').textContent = account ? ' · ' + account.label + ' · Demo' : '';
+  q('#account-link').textContent = account
+    ? tr(account.name) + ' · ' + tr(account.label)
+    : tr('Sign in');
+  q('#member-name').textContent = account
+    ? tr('{name}’s account', { name: tr(account.name) })
+    : '';
+  q('#member-role').textContent = account
+    ? ' · ' + tr(account.label) + ' · ' + tr('Demo')
+    : '';
   q('#member-impact-link').hidden = !PawsAuth.has('donor');
   q('#member-care-link').hidden = !PawsAuth.has('caregiver', 'coordinator');
   q('#member-current').innerHTML = account
-    ? '<div class="notice">Signed in as ' +
-      esc(account.name) +
-      '. <a href="' +
+    ? '<div class="notice">' +
+      esc(tr('Signed in as {name}.', { name: tr(account.name) })) +
+      ' <a href="' +
       defaultMemberRoute(account) +
-      '">Open your workspace →</a></div>'
+      '">' +
+      tr('Open your workspace') +
+      ' →</a></div>'
     : '';
   q('#impact-view-label').textContent =
-    account?.role === 'donor' ? account.name + ' · Demo donor account' : 'Demo donor account';
+    (account?.role === 'donor' ? tr(account.name) + ' · ' : '') + tr('Demo donor account');
 }
 function renderRoute() {
   let url = new URL(location.href),
@@ -116,19 +124,21 @@ function renderRoute() {
     if (active) el.setAttribute('aria-current', 'page');
     else el.removeAttribute('aria-current');
   });
-  document.title = route.title + ' | Paws of Georgia';
+  document.title = tr(route.title) + ' | Paws of Georgia';
   if (route.page === 'members') {
     const requested = url.searchParams.get('next'),
       requestedRoute = requested ? routeFor(requested.split('?')[0]) : null;
     q('#member-intro-text').textContent = requestedRoute?.roles
-      ? 'This workspace requires ' +
-        (requestedRoute.page === 'badges'
-          ? 'a member account'
-          : requestedRoute.roles.includes('donor')
-            ? 'a donor account'
-            : 'a caregiver or coordinator account') +
-        '. Choose a demo role below.'
-      : 'Choose a role to explore how the platform works. No real account or credentials are required.';
+      ? requestedRoute.page === 'badges'
+        ? tr('This workspace requires a member account. Choose a demo role below.')
+        : requestedRoute.roles.includes('donor')
+          ? tr('This workspace requires a donor account. Choose a demo role below.')
+          : tr(
+              'This workspace requires a caregiver or coordinator account. Choose a demo role below.',
+            )
+      : tr(
+          'Choose a role to explore how the platform works. No real account or credentials are required.',
+        );
   }
   if (route.page === 'dog')
     renderDogDialog(
@@ -158,7 +168,9 @@ function renderRoute() {
     } else {
       refreshCare();
       if (allocation && !PawsAuth.has('coordinator'))
-        setCareStatus('Switch to the coordinator account to record expenses and verify outcomes.');
+        setCareStatus(
+          tr('Switch to the coordinator account to record expenses and verify outcomes.'),
+        );
     }
   } else refreshCare();
 }

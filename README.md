@@ -38,6 +38,12 @@ The repository is public; its license is undecided. Please agree contribution te
 
 Sign in and open **My badges** from the member bar. Achievements are derived from your simulated allocations and your public demo updates; no actual donation or real outcome is implied. Export a square (1080×1080) or Story (1080×1920) PNG, use the native share sheet for images and links when supported (or copy text/link), or share public links to Facebook, WhatsApp and X. For Instagram, attach the downloaded image manually. Dog photos are included in PNG export when the image host allows cross-origin canvas access; otherwise a branded text card is exported. No private evidence or personal identifiers are included.
 
+### Languages
+
+Visitors choose English, Georgian or Russian at the top of every page, and the browser remembers the choice. English is the default.
+
+To correct a translation, open `assets/lang-ka.js` (Georgian) or `assets/lang-ru.js` (Russian) and edit the second line of a pair. To add or change text, write the English in `index.html` or inside `tr('…')` in the code, then add the same English line with its translation to both files. `node scripts/check-demo.cjs` lists any text without a translation.
+
 ## Structure and production migration
 
 - `index.html`: shared shell and page sections, routed by URL.
@@ -45,6 +51,7 @@ Sign in and open **My badges** from the member bar. Achievements are derived fro
 - `assets/photos/`: stock dog photos stored in this repo; photographers are listed in [CREDITS.md](assets/photos/CREDITS.md).
 - `assets/demo-data.js`: replaceable example needs, dogs, allocations and timeline events.
 - `assets/demo-store.js`: local storage adapter and simulated account service.
+- `assets/i18n.js`, `assets/lang-ka.js`, `assets/lang-ru.js`: language switcher, Georgian text and Russian text.
 - `assets/catalog.js`: fundraising catalog, basket dialog, hall of fame, ambassador interactions.
 - `assets/impact.js`: allocation tracking, dog timelines, caregiver editor and transitions.
 - `assets/badges.js`: derived achievements, privacy-safe share text and square/story PNG generation.

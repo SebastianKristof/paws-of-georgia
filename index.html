@@ -10,9 +10,9 @@
 <body>
 <div class="demo">CONCEPT PREVIEW · Illustrative prices, dogs and activity · No real donations collected</div>
 <header class="wrap nav">
-  <a class="brand" href="/"><span class="mark" aria-hidden="true">🐾</span><span>Paws of<br>Georgia</span></a>
+  <a class="brand" href="/" translate="no"><span class="mark" aria-hidden="true">🐾</span><span>Paws of<br>Georgia</span></a>
   <nav class="navlinks" aria-label="Public navigation"><a href="/give">Give help</a><a href="/dogs">Meet the dogs</a><a href="/fundraise">Fundraise</a><a href="/hall-of-fame">Hall of Fame</a><a href="/transparency">Transparency</a></nav>
-  <div class="header-actions"><a class="btn sec small" href="/members" id="account-link">Sign in</a><button class="btn small" data-action="open-cart">Basket <span id="nav-count">0</span></button></div>
+  <div class="header-actions"><select class="language" id="language" aria-label="Language" translate="no"><option value="en" lang="en">English</option><option value="ka" lang="ka">ქართული</option><option value="ru" lang="ru">Русский</option></select><a class="btn sec small" href="/members" id="account-link">Sign in</a><button class="btn small" data-action="open-cart">Basket <span id="nav-count">0</span></button></div>
 </header>
 <div class="member-bar" id="member-bar" hidden><div class="wrap member-row"><div><b id="member-name"></b><small id="member-role"></small></div><div class="member-links"><a id="member-impact-link" href="/members/impact">My impact</a><a id="member-care-link" href="/members/caregiver">Caregiver studio</a><a href="/members/badges">My badges</a><a href="/members">Switch account</a><button class="small-link" id="signout">Sign out</button></div></div></div>
 <main id="top" class="wrap">
@@ -104,13 +104,16 @@
  <div class="report"><div class="report-card"><h3>Transparent unit costs</h3><p>Example prices based on public Georgian retail and veterinary listings; room and volunteer rates need confirmation. USD prices use a planning exchange rate of approximately 2.7 GEL per dollar, rounded. <a href="https://chuki.ge/ru/services/procedures" target="_blank" rel="noopener">Vet price reference</a> · <a href="https://myjumanji.ge/?branch=tbilisi&lang=en" target="_blank" rel="noopener">Food price reference</a>.</p></div><div class="report-card"><h3>From pledge to proof</h3><p>In a live campaign, funds would be linked to a verified invoice, delivery or completed care milestone, with consent-based updates. This prototype records only simulated pledges on your device. It cannot process money or contact adopters.</p></div></div>
 </section>
 </main>
-<footer class="footer"><div class="wrap footer-content"><div><a class="brand" href="/"><span class="mark">🐾</span>Paws of Georgia</a><p>Prototype for an emergency rescue initiative. All dogs, totals and rankings shown are illustrative. No affiliation with an existing charity is claimed. Photos sourced from <a href="https://www.pexels.com/photo/close-up-of-a-dog-11683908/" target="_blank" rel="noopener">Mia X</a>, <a href="https://www.pexels.com/photo/white-and-brown-short-coated-dog-9513912/" target="_blank" rel="noopener">Alyssa Rose</a> and <a href="https://www.pexels.com/photo/a-dog-looking-up-at-the-camera-in-the-fall-16252668/" target="_blank" rel="noopener">Elina Volkova</a> on Pexels.</p></div><div class="footer-actions"><a href="/transparency">Transparency & costs</a><a href="/members">Member area</a><button class="btn sec small" data-action="reset-demo">Reset my demo</button></div></div></footer>
+<footer class="footer"><div class="wrap footer-content"><div><a class="brand" href="/" translate="no"><span class="mark">🐾</span>Paws of Georgia</a><p>Prototype for an emergency rescue initiative. All dogs, totals and rankings shown are illustrative. No affiliation with an existing charity is claimed. Photos sourced from <a href="https://www.pexels.com/photo/close-up-of-a-dog-11683908/" target="_blank" rel="noopener" translate="no">Mia X</a>, <a href="https://www.pexels.com/photo/white-and-brown-short-coated-dog-9513912/" target="_blank" rel="noopener" translate="no">Alyssa Rose</a> and <a href="https://www.pexels.com/photo/a-dog-looking-up-at-the-camera-in-the-fall-16252668/" target="_blank" rel="noopener" translate="no">Elina Volkova</a> on Pexels.</p></div><div class="footer-actions"><a href="/transparency">Transparency & costs</a><a href="/members">Member area</a><button class="btn sec small" data-action="reset-demo">Reset my demo</button></div></div></footer>
 <button class="cart-fab" id="cart-fab" data-action="open-cart">View basket · <span id="fab-total">$0</span></button>
 <div class="overlay" id="overlay"><div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" tabindex="-1"><button class="close" data-action="close-dialog" aria-label="Close dialog">×</button><div id="dialog-body"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 
 <script src="/assets/demo-store.js"></script>
+<script src="/assets/lang-ka.js"></script>
+<script src="/assets/lang-ru.js"></script>
+<script src="/assets/i18n.js"></script>
 <script src="/assets/demo-data.js"></script>
 <script src="/assets/catalog.js"></script>
 <script src="/assets/impact.js"></script>

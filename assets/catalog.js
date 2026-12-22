@@ -29,35 +29,33 @@ function renderNeeds() {
         '<article class="need"><div class="need-head"><div class="need-icon" aria-hidden="true">' +
         esc(n.icon) +
         '</div>' +
-        (n.urgent ? '<span class="badge">Urgent</span>' : '') +
+        (n.urgent ? '<span class="badge">' + tr('Urgent') + '</span>' : '') +
         '</div><h3>' +
-        esc(n.name) +
+        esc(tr(n.name)) +
         '</h3><p>' +
-        esc(n.desc) +
+        esc(tr(n.desc)) +
         '</p><div class="amount">' +
         fmt(n.usd) +
         ' <span>· ' +
-        esc(n.gel) +
+        esc(tr(n.gel)) +
         '</span></div><div class="track" aria-label="' +
-        done +
-        ' of ' +
-        n.target +
-        ' funded"><i style="width:' +
+        esc(tr('{done} of {target} funded', { done, target: n.target })) +
+        '"><i style="width:' +
         (100 * done) / n.target +
         '%"></i></div><div class="progress-caption"><b>' +
         done +
         '/' +
         n.target +
         ' ' +
-        esc(n.unit) +
+        esc(tr(n.unit)) +
         '</b><span>' +
-        remaining +
-        ' to go</span></div><button class="btn" ' +
+        tr('{count} to go', { count: remaining }) +
+        '</span></div><button class="btn" ' +
         (remaining === 0
           ? 'disabled style="opacity:.6;cursor:default"'
           : 'data-action="add-need" data-need="' + esc(n.id) + '"') +
         '>' +
-        (remaining === 0 ? 'Mission funded' : 'Add to basket +') +
+        (remaining === 0 ? tr('Mission funded') : tr('Add to basket') + ' +') +
         '</button></article>'
       );
     })
@@ -104,10 +102,10 @@ document.addEventListener('keydown', e => {
 });
 function renderFame() {
   const f = fame[fameTab];
-  q('#fame-title').textContent = f.title;
-  q('#fame-desc').textContent = f.desc;
-  q('#fame-winner').textContent = f.highlight[0];
-  q('#fame-winner-detail').textContent = f.highlight[1];
+  q('#fame-title').textContent = tr(f.title);
+  q('#fame-desc').textContent = tr(f.desc);
+  q('#fame-winner').textContent = tr(f.highlight[0]);
+  q('#fame-winner-detail').textContent = tr(f.highlight[1]);
   q('#fame-list').innerHTML = f.rows
     .map(
       (r, i) =>
@@ -117,17 +115,17 @@ function renderFame() {
         esc(
           r[0] === 'Anonymous'
             ? '♡'
-            : r[0]
+            : tr(r[0])
                 .split(' ')
                 .map(x => x[0])
                 .join(''),
         ) +
         '</span><span><strong>' +
-        esc(r[0]) +
+        esc(tr(r[0])) +
         '</strong><small>' +
-        esc(r[1]) +
+        esc(tr(r[1])) +
         '</small></span><span class="score">' +
-        esc(r[2]) +
+        esc(tr(r[2])) +
         '</span></div>',
     )
     .join('');
@@ -152,14 +150,14 @@ q('#fame-tabs').addEventListener('click', e => {
 });
 q('#mission-form').addEventListener('submit', e => {
   e.preventDefault();
-  const name = q('#amb-name').value.trim() || 'Friend';
+  const name = q('#amb-name').value.trim() || tr('Friend');
   const url = new URL(location.origin + '/');
   url.searchParams.set('ambassador', name);
   url.searchParams.set('goal', q('#amb-goal').value);
   q('#mission-url').href = url.href;
   q('#mission-url').textContent = url.href;
   q('#mission-result').hidden = false;
-  toast('Your demonstration link is ready');
+  toast(tr('Your demonstration link is ready'));
 });
 /* Buttons declare their action in data-* attributes instead of inline onclick
    handlers, so the Content Security Policy can block all inline scripts. */
@@ -189,18 +187,22 @@ async function copyMission() {
   const l = q('#mission-url').href;
   try {
     await navigator.clipboard.writeText(l);
-    toast('Link copied');
+    toast(tr('Link copied'));
   } catch (e) {
-    toast('Select the link above to copy it');
+    toast(tr('Select the link above to copy it'));
   }
 }
 const params = new URLSearchParams(location.search);
 const ref = params.get('ambassador');
-if (ref) {
+function renderReferral() {
+  if (!ref) return;
   const goal = [100, 200, 500, 1000].includes(Number(params.get('goal')))
     ? Number(params.get('goal'))
     : 200;
-  q('#ref-banner').textContent =
-    'You are exploring ' + ref.slice(0, 40) + '’s example fundraising mission · Goal ' + fmt(goal);
+  q('#ref-banner').textContent = tr(
+    'You are exploring {name}’s example fundraising mission · Goal {goal}',
+    { name: ref.slice(0, 40), goal: fmt(goal) },
+  );
   q('#ref-banner').classList.add('show');
 }
+renderReferral();

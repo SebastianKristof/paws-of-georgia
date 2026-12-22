@@ -21,17 +21,33 @@ let impactFilter = 'all',
   openedDog = null;
 const recordById = id => records.find(r => r.id === id);
 const needById = id => needs.find(n => n.id === id);
-const dogLabel = id => dogConfig[id]?.name || 'Collective needs';
+const needLabel = id => tr(needById(id)?.name || id);
+// Updates are stored in English; the parts the demo wrote are translated when shown.
+// Notes typed by a caregiver are shown exactly as they were written.
+const eventTitle = e => String(e.title).split(' · ').map(part => tr(part)).join(' · ');
+const eventNote = e => {
+  const r = e.type === 'allocation' ? recordById(e.allocation) : null;
+  if (r)
+    return tr('{count} × {need} funded in this demonstration.', {
+      count: r.units,
+      need: needLabel(r.need),
+    });
+  return e.sample || e.note === 'Photo update' ? tr(e.note || '') : e.note || '';
+};
+const dogLabel = id => tr(dogConfig[id]?.name || msg('Collective needs'));
 const spentOf = r =>
   Math.max(0, Math.min(r.amount, Number(r.spentAmount ?? (r.stage >= 2 ? r.amount : 0)) || 0));
 const money = n =>
   '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const stageName = r => stages[Math.max(0, Math.min(3, r.stage))] || 'Allocated';
+const stageName = r => tr(stages[Math.max(0, Math.min(3, r.stage))] || msg('Allocated'));
+// Chrome has no Georgian month names, so dates would otherwise appear in English.
+const georgianMonths = 'იან თებ მარ აპრ მაი ივნ ივლ აგვ სექ ოქტ ნოე დეკ'.split(' ');
 const dateText = at => {
   const d = new Date(at);
-  return Number.isNaN(d.valueOf())
-    ? ''
-    : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  if (Number.isNaN(d.valueOf())) return '';
+  if (language === 'ka')
+    return d.getDate() + ' ' + georgianMonths[d.getMonth()] + '. ' + d.getFullYear();
+  return d.toLocaleDateString(localeName(), { month: 'short', day: 'numeric', year: 'numeric' });
 };
 const idOf = () =>
   globalThis.crypto?.randomUUID?.() ||
@@ -49,7 +65,7 @@ function photosHtml(photos = []) {
     ? '<div class="event-photos">' +
         photos
           .filter(safePhoto)
-          .map(p => '<img loading="lazy" src="' + esc(p) + '" alt="Demo care update photo">')
+          .map(p => '<img loading="lazy" src="' + esc(p) + '" alt="' + esc(tr('Demo care update photo')) + '">')
           .join('') +
         '</div>'
     : '';
@@ -66,20 +82,21 @@ function entriesFor(id, mode = 'public') {
 function eventHtml(e) {
   return (
     '<article class="event"><div class="event-title"><span>' +
-    esc(e.title) +
+    esc(eventTitle(e)) +
     '</span>' +
     (e.visibility === 'supporters'
-      ? '<span class="tag private">Supporters</span>'
-      : '<span class="tag">Public</span>') +
+      ? '<span class="tag private">' + tr('Supporters') + '</span>'
+      : '<span class="tag">' + tr('Public') + '</span>') +
     '</div><div class="event-meta">' +
     esc(dateText(e.at)) +
-    (e.sample ? ' · Example' : ' · Local demo update') +
+    ' · ' +
+    (e.sample ? tr('Example') : tr('Local demo update')) +
     '</div><p>' +
-    esc(e.note || '') +
+    esc(eventNote(e)) +
     '</p>' +
     (e.expenseAmount
-      ? '<div class="event-meta">Expense: ' +
-        money(e.expenseAmount) +
+      ? '<div class="event-meta">' +
+        tr('Expense: {amount}', { amount: money(e.expenseAmount) }) +
         (e.reference ? ' · ' + esc(e.reference) : '') +
         '</div>'
       : '') +
@@ -102,8 +119,8 @@ function stageOfDog(id) {
 }
 function stageBar(r) {
   return (
-    '<div class="stagebar" aria-label="Current status: ' +
-    esc(stageName(r)) +
+    '<div class="stagebar" aria-label="' +
+    esc(tr('Current status: {stage}', { stage: stageName(r) })) +
     '">' +
     stages
       .map(
@@ -112,7 +129,7 @@ function stageBar(r) {
           (i === r.stage ? 'current' : i < r.stage ? 'reached' : '') +
           '">' +
           (i < r.stage ? '✓ ' : '') +
-          esc(s) +
+          esc(tr(s)) +
           '</span>',
       )
       .join('') +
@@ -170,14 +187,18 @@ function add(id, dog = 'pooled') {
   const n = needById(id);
   if (!n) return;
   if (availableUnits(dog, id) < 1) {
-    toast('All available units are already funded or selected.');
+    toast(tr('All available units are already funded or selected.'));
     return;
   }
   const key = cartKey(dog, id);
   cart[key] = count(cart, key) + 1;
   persist();
   renderSummary();
-  toast(n.name + ' added' + (dog !== 'pooled' ? ' for ' + dogLabel(dog) : '') + ' to your basket');
+  toast(
+    dog === 'pooled'
+      ? tr('{need} added to your basket', { need: tr(n.name) })
+      : tr('{need} added for {dog} to your basket', { need: tr(n.name), dog: dogLabel(dog) }),
+  );
 }
 function sponsor(id, dog) {
   add(id, dog);
@@ -195,25 +216,27 @@ function openCart() {
 function renderCart() {
   const rows = cartRows();
   q('#dialog-body').innerHTML =
-    '<h2 id="dialog-title">Your impact basket</h2>' +
+    '<h2 id="dialog-title">' +
+    tr('Your impact basket') +
+    '</h2>' +
     (rows.length
       ? rows
           .map(
             r =>
               '<div class="cartline"><div><strong>' +
-              esc(r.n.name) +
+              esc(tr(r.n.name)) +
               '</strong><small>' +
-              fmt(r.n.usd) +
-              ' per unit · ' +
+              tr('{price} per unit', { price: fmt(r.n.usd) }) +
+              ' · ' +
               esc(dogLabel(r.dog)) +
-              '</small></div><div class="qty"><button aria-label="Remove one ' +
-              esc(r.n.name) +
+              '</small></div><div class="qty"><button aria-label="' +
+              esc(tr('Remove one: {need}', { need: tr(r.n.name) })) +
               '" data-cart-key="' +
               esc(r.key) +
               '" data-by="-1">−</button><b>' +
               r.units +
-              '</b><button aria-label="Add one ' +
-              esc(r.n.name) +
+              '</b><button aria-label="' +
+              esc(tr('Add one: {need}', { need: tr(r.n.name) })) +
               '" data-cart-key="' +
               esc(r.key) +
               '" data-by="1" ' +
@@ -221,10 +244,22 @@ function renderCart() {
               '>+</button></div></div>',
           )
           .join('') +
-        '<div class="total"><span>Demo total</span><span>' +
+        '<div class="total"><span>' +
+        tr('Demo total') +
+        '</span><span>' +
         fmt(cartSum()) +
-        '</span></div><div class="notice">Your simulated gift will be allocated to the selected dog or collective need. No real money will be charged.</div><button class="btn" data-action="confirm-pledge">Simulate donation</button>'
-      : '<p>Your basket is empty. Choose a need to start.</p><button class="btn" data-navigate="/give">Choose a need</button>');
+        '</span></div><div class="notice">' +
+        tr(
+          'Your simulated gift will be allocated to the selected dog or collective need. No real money will be charged.',
+        ) +
+        '</div><button class="btn" data-action="confirm-pledge">' +
+        tr('Simulate donation') +
+        '</button>'
+      : '<p>' +
+        tr('Your basket is empty. Choose a need to start.') +
+        '</p><button class="btn" data-navigate="/give">' +
+        tr('Choose a need') +
+        '</button>');
 }
 function change(key, by) {
   const row = cartRows().find(r => r.key === key);
@@ -266,7 +301,7 @@ function confirmPledge() {
       id: idOf(),
       dog: r.dog,
       type: 'allocation',
-      title: 'New support allocated',
+      title: msg('New support allocated'),
       note: r.units + ' × ' + needById(r.need).name + ' funded in this demonstration.',
       visibility: 'supporters',
       at: now,
@@ -276,7 +311,7 @@ function confirmPledge() {
       createdBy: PawsAuth.current().id,
     }));
   if (!savedImpact([...records, ...fresh], [...careEvents, ...updates])) {
-    toast('Unable to save demo data on this device. Try resetting the demo.');
+    toast(tr('Unable to save demo data on this device. Try resetting the demo.'));
     return;
   }
   records.push(...fresh);
@@ -293,14 +328,23 @@ function confirmPledge() {
   renderDogCards();
   refreshDogPage();
   const summary = selected
-    .map(r => r.units + ' × ' + r.n.name + ' (' + dogLabel(r.dog) + ')')
+    .map(r => r.units + ' × ' + tr(r.n.name) + ' (' + dogLabel(r.dog) + ')')
     .join(', ');
   q('#dialog-body').innerHTML =
-    '<h2 id="dialog-title">Your impact starts here.</h2><div style="font-size:40px">💚</div><p>Your simulated contribution of <b>' +
-    fmt(total) +
-    '</b> has been allocated: ' +
-    esc(summary) +
-    '.</p><div class="notice">No money was collected. Track each allocation and its evidence in My Impact.</div><button class="btn" data-navigate="/members/impact">View my impact →</button><button class="btn sec" style="margin-top:8px" data-navigate="/members/caregiver">Try posting a caregiver update</button>';
+    '<h2 id="dialog-title">' +
+    tr('Your impact starts here.') +
+    '</h2><div style="font-size:40px">💚</div><p>' +
+    tr('Your simulated contribution of {amount} has been allocated: {items}.', {
+      amount: '<b>' + fmt(total) + '</b>',
+      items: esc(summary),
+    }) +
+    '</p><div class="notice">' +
+    tr('No money was collected. Track each allocation and its evidence in My Impact.') +
+    '</div><button class="btn" data-navigate="/members/impact">' +
+    tr('View my impact') +
+    ' →</button><button class="btn sec" style="margin-top:8px" data-navigate="/members/caregiver">' +
+    tr('Try posting a caregiver update') +
+    '</button>';
 }
 function renderDogDialog(id, view = 'public') {
   const d = dogConfig[id];
@@ -318,13 +362,10 @@ function renderDogDialog(id, view = 'public') {
         inBasket = count(cart, cartKey(id, need));
       return (
         '<div class="sponsor-line"><div><strong>' +
-        esc(n.name) +
+        esc(tr(n.name)) +
         '</strong><small>' +
-        funded +
-        ' of ' +
-        target +
-        ' funded' +
-        (inBasket ? ' · ' + inBasket + ' in basket' : '') +
+        tr('{done} of {target} funded', { done: funded, target }) +
+        (inBasket ? ' · ' + tr('{count} in basket', { count: inBasket }) : '') +
         '</small><div class="track" style="height:5px;margin:5px 0"><i style="width:' +
         Math.min(100, (funded / target) * 100) +
         '%"></i></div></div><button class="btn" data-sponsor-dog="' +
@@ -334,7 +375,7 @@ function renderDogDialog(id, view = 'public') {
         '" ' +
         (rem < 1 ? 'disabled' : '') +
         '>' +
-        (funded >= target ? 'Funded' : rem < 1 ? 'Selected' : fmt(n.usd) + ' +') +
+        (funded >= target ? tr('Funded') : rem < 1 ? tr('Selected') : fmt(n.usd) + ' +') +
         '</button></div>'
       );
     })
@@ -342,16 +383,18 @@ function renderDogDialog(id, view = 'public') {
   q('#dog-detail-content').innerHTML =
     '<div class="dog-profile"><img src="' +
     esc(d.photo) +
-    '" alt="Illustrative ' +
-    esc(d.name) +
+    '" alt="' +
+    esc(tr('Illustrative {dog}', { dog: dogLabel(id) })) +
     '"></img><div><h2 id="dog-page-title">' +
-    esc(d.name) +
-    '’s journey</h2><div class="muted">' +
-    esc(d.bio) +
-    ' · Example profile</div></div></div><div class="stage-label"><span>' +
-    step +
-    ' of 5 milestones completed</span><strong>' +
-    (step === 5 ? 'Adopted' : esc(milestoneNames[step])) +
+    esc(tr('{dog}’s journey', { dog: dogLabel(id) })) +
+    '</h2><div class="muted">' +
+    esc(tr(d.bio)) +
+    ' · ' +
+    tr('Example profile') +
+    '</div></div></div><div class="stage-label"><span>' +
+    tr('{count} of 5 milestones completed', { count: step }) +
+    '</span><strong>' +
+    esc(step === 5 ? tr('Adopted') : tr(milestoneNames[step])) +
     '</strong></div><div class="steps">' +
     milestoneNames
       .map(
@@ -359,37 +402,55 @@ function renderDogDialog(id, view = 'public') {
           '<span class="step ' +
           (i < step ? 'done' : i === step ? 'now' : '') +
           '" title="' +
-          esc(s) +
+          esc(tr(s)) +
           '"></span>',
       )
       .join('') +
-    '</div><div class="dog-sponsor"><h3>Sponsor ' +
-    esc(d.name) +
-    '’s next steps</h3>' +
+    '</div><div class="dog-sponsor"><h3>' +
+    esc(tr('Sponsor {dog}’s next steps', { dog: dogLabel(id) })) +
+    '</h3>' +
     heads +
-    '<button class="btn sec small" style="margin-top:12px" data-action="open-cart">View basket · ' +
+    '<button class="btn sec small" style="margin-top:12px" data-action="open-cart">' +
+    tr('View basket') +
+    ' · ' +
     fmt(cartSum()) +
-    '</button></div><div class="dog-timeline-label"><h3 style="margin:0">Timeline</h3><div class="tabs"><button class="tab ' +
+    '</button></div><div class="dog-timeline-label"><h3 style="margin:0">' +
+    tr('Timeline') +
+    '</h3><div class="tabs"><button class="tab ' +
     (view === 'public' ? 'active' : '') +
-    '" data-dog-view="public">Public</button><button class="tab ' +
+    '" data-dog-view="public">' +
+    tr('Public') +
+    '</button><button class="tab ' +
     (view === 'supporters' ? 'active' : '') +
-    '" data-dog-view="supporters">Sponsor view</button></div></div><p class="subtle">' +
+    '" data-dog-view="supporters">' +
+    tr('Sponsor view') +
+    '</button></div></div><p class="subtle">' +
     (locked
-      ? 'Supporter-only updates are locked. Sign in as a donor and sponsor this dog to unlock them.'
+      ? tr(
+          'Supporter-only updates are locked. Sign in as a donor and sponsor this dog to unlock them.',
+        )
       : view === 'supporters'
-        ? 'Signed-in supporter view · simulated access.'
-        : 'Visible to everyone. Supporter-only evidence is hidden in this view.') +
+        ? tr('Signed-in supporter view · simulated access.')
+        : tr('Visible to everyone. Supporter-only evidence is hidden in this view.')) +
     '</p>' +
     (locked
-      ? '<div class="notice">🔒 Members-only updates. <a href="/members?next=' +
+      ? '<div class="notice">🔒 ' +
+        tr('Members-only updates.') +
+        ' <a href="/members?next=' +
         esc(encodeURIComponent('/dogs/' + id + '?view=supporters')) +
-        '">Sign in or switch demo account</a>.</div>'
+        '">' +
+        tr('Sign in or switch demo account') +
+        '</a>.</div>'
       : '') +
     '<div class="timeline">' +
-    (events.length ? events.map(eventHtml).join('') : '<p>No updates yet.</p>') +
-    '</div><div class="notice">All profiles and activity are illustrative. This is not an actual adoption listing.</div><button class="btn sec" data-care-dog="' +
+    (events.length ? events.map(eventHtml).join('') : '<p>' + tr('No updates yet.') + '</p>') +
+    '</div><div class="notice">' +
+    tr('All profiles and activity are illustrative. This is not an actual adoption listing.') +
+    '</div><button class="btn sec" data-care-dog="' +
     esc(id) +
-    '">Post a caregiver update →</button>';
+    '">' +
+    tr('Post a caregiver update') +
+    ' →</button>';
 }
 function openDogMode(id, view) {
   if (dogConfig[id]) navigate('/dogs/' + id + (view === 'supporters' ? '?view=supporters' : ''));
@@ -397,21 +458,18 @@ function openDogMode(id, view) {
 function openAllocation(id) {
   const r = recordById(id);
   if (!r || !(PawsAuth.has('coordinator') || myRecords().some(x => x.id === id))) return;
-  const n = needById(r.need),
-    evidence = careEvents
-      .filter(e => e.allocation === r.id)
-      .sort((a, b) => new Date(b.at) - new Date(a.at));
+  const evidence = careEvents
+    .filter(e => e.allocation === r.id)
+    .sort((a, b) => new Date(b.at) - new Date(a.at));
   q('#dialog-body').innerHTML =
     '<h2 id="dialog-title">' +
-    esc(n?.name || r.need) +
+    esc(needLabel(r.need)) +
     '</h2><div class="detail-metrics"><span class="tag">' +
     esc(dogLabel(r.dog)) +
     '</span><span class="tag">' +
-    (r.sample ? 'Example history' : 'Local contribution') +
+    (r.sample ? tr('Example history') : tr('Local contribution')) +
     '</span></div><div class="total"><span>' +
-    r.units +
-    ' unit' +
-    (r.units !== 1 ? 's' : '') +
+    tr('{n} unit|{n} units', { n: r.units }) +
     '</span><span>' +
     fmt(r.amount) +
     '</span></div>' +
@@ -420,29 +478,34 @@ function openAllocation(id) {
     esc(stageName(r)) +
     '</b><br>' +
     ([
-      'Donation recorded.',
-      'Earmarked for the selected need; not yet spent.',
-      'A purchase or expense has been recorded; awaiting outcome verification.',
-      'Outcome marked verified in this demo.',
+      tr('Donation recorded.'),
+      tr('Earmarked for the selected need; not yet spent.'),
+      tr('A purchase or expense has been recorded; awaiting outcome verification.'),
+      tr('Outcome marked verified in this demo.'),
     ][r.stage] || '') +
-    '<br>Spent: ' +
-    money(spentOf(r)) +
-    ' · Remaining allocation: ' +
-    money(r.amount - spentOf(r)) +
-    '</div><h3 style="margin:0 0 12px">Linked updates and evidence</h3>' +
+    '<br>' +
+    tr('Spent: {spent} · Remaining allocation: {remaining}', {
+      spent: money(spentOf(r)),
+      remaining: money(r.amount - spentOf(r)),
+    }) +
+    '</div><h3 style="margin:0 0 12px">' +
+    tr('Linked updates and evidence') +
+    '</h3>' +
     (evidence.length
       ? '<div class="timeline">' + evidence.map(eventHtml).join('') + '</div>'
-      : '<p>No expense evidence yet. The money is allocated, not yet spent.</p>') +
+      : '<p>' + tr('No expense evidence yet. The money is allocated, not yet spent.') + '</p>') +
     (dogConfig[r.dog]
       ? '<button class="btn sec" style="margin-top:15px" data-open-dog="' +
         esc(r.dog) +
-        '">View ' +
-        esc(dogLabel(r.dog)) +
-        '’s full journey</button>'
+        '">' +
+        esc(tr('View {dog}’s full journey', { dog: dogLabel(r.dog) })) +
+        '</button>'
       : '') +
     '<button class="btn sec" style="margin-top:8px" data-care-record="' +
     esc(r.id) +
-    '">Try recording the next step →</button>';
+    '">' +
+    tr('Try recording the next step') +
+    ' →</button>';
   panelOpen(true);
 }
 function renderImpact() {
@@ -463,18 +526,15 @@ function renderImpact() {
   q('#my-allocations').innerHTML = shown.length
     ? shown
         .map(r => {
-          const n = needById(r.need);
           return (
             '<article class="allocation"><div class="allocation-header"><div><div class="allocation-title">' +
-            esc(n?.name || r.need) +
+            esc(needLabel(r.need)) +
             '</div><div class="muted">' +
             esc(dogLabel(r.dog)) +
             ' · ' +
-            r.units +
-            ' unit' +
-            (r.units === 1 ? '' : 's') +
+            tr('{n} unit|{n} units', { n: r.units }) +
             ' · ' +
-            (r.sample ? 'Example history' : 'Your simulated contribution') +
+            (r.sample ? tr('Example history') : tr('Your simulated contribution')) +
             '</div></div><span class="allocation-price">' +
             fmt(r.amount) +
             '</span></div>' +
@@ -482,18 +542,16 @@ function renderImpact() {
             '<div class="allocation-bottom"><span class="tag">' +
             esc(stageName(r)) +
             '</span><span class="muted">' +
-            money(spentOf(r)) +
-            ' spent / ' +
-            money(r.amount) +
+            tr('{spent} spent / {total}', { spent: money(spentOf(r)), total: money(r.amount) }) +
             '</span><button class="small-link" data-allocation="' +
             esc(r.id) +
             '">' +
-            (r.stage >= 2 ? 'View evidence' : 'Track allocation') +
+            (r.stage >= 2 ? tr('View evidence') : tr('Track allocation')) +
             ' →</button></div></article>'
           );
         })
         .join('')
-    : '<p class="muted">No contributions in this category yet.</p>';
+    : '<p class="muted">' + tr('No contributions in this category yet.') + '</p>';
   const es = careEvents
     .filter(e => followed.has(e.dog) && e.type !== 'allocation')
     .sort((a, b) => new Date(b.at) - new Date(a.at))
@@ -504,28 +562,29 @@ function renderImpact() {
           e =>
             '<div class="mini-event">' +
             (e.photos?.filter(safePhoto).length
-              ? '<img src="' + esc(e.photos.filter(safePhoto)[0]) + '" alt="Demo update">'
+              ? '<img src="' + esc(e.photos.filter(safePhoto)[0]) + '" alt="' + esc(tr('Demo update')) + '">'
               : '<span class="avatar">🐾</span>') +
             '<div><strong>' +
             esc(dogLabel(e.dog)) +
             ' · ' +
-            esc(e.title) +
+            esc(eventTitle(e)) +
             '</strong><div class="event-meta">' +
             esc(dateText(e.at)) +
-            (e.visibility === 'supporters' ? ' · Supporters only' : '') +
+            (e.visibility === 'supporters' ? ' · ' + tr('Supporters only') : '') +
             '</div><p>' +
-            esc((e.note || '').slice(0, 105)) +
+            esc(eventNote(e).slice(0, 105)) +
             '</p><button class="small-link" data-open-dog="' +
             esc(e.dog) +
-            '">View timeline →</button></div></div>',
+            '">' +
+            tr('View timeline') +
+            ' →</button></div></div>',
         )
         .join('')
-    : '<p class="muted">Sponsor a dog to start receiving updates here.</p>';
+    : '<p class="muted">' + tr('Sponsor a dog to start receiving updates here.') + '</p>';
 }
 function renderDogCards() {
   document.querySelectorAll('.dog[data-dog]').forEach(el => {
     const id = el.dataset.dog,
-      d = dogConfig[id],
       stage = stageOfDog(id),
       amount = records.filter(r => r.dog === id).reduce((t, r) => t + r.amount, 0);
     const next = el.querySelector('.dog-next'),
@@ -533,7 +592,9 @@ function renderDogCards() {
       support = el.querySelector('.dog-support');
     if (next)
       next.textContent =
-        stage >= 5 ? 'Journey complete: adopted' : 'Next step: ' + milestoneNames[stage];
+        stage >= 5
+          ? tr('Journey complete: adopted')
+          : tr('Next step: {step}', { step: tr(milestoneNames[stage]) });
     if (steps) {
       steps.innerHTML = milestoneNames
         .map(
@@ -541,14 +602,19 @@ function renderDogCards() {
             '<span class="step ' +
             (i < stage ? 'done' : i === stage ? 'now' : '') +
             '" title="' +
-            esc(s) +
+            esc(tr(s)) +
             '"></span>',
         )
         .join('');
-      steps.setAttribute('aria-label', stage + ' of 5 milestones completed');
+      steps.setAttribute(
+        'aria-label',
+        tr('{count} of 5 milestones completed', { count: stage }),
+      );
     }
     if (support)
-      support.textContent = amount ? fmt(amount) + ' in example support tracked' : 'Needs support';
+      support.textContent = amount
+        ? tr('{amount} in example support tracked', { amount: fmt(amount) })
+        : tr('Needs support');
   });
 }
 function refreshCare() {
@@ -584,14 +650,14 @@ function refreshCare() {
               '<option value="' +
               esc(r.id) +
               '">' +
-              esc(needById(r.need)?.name || r.need) +
+              esc(needLabel(r.need)) +
               ' · ' +
               fmt(r.amount) +
-              (r.sample ? ' (example)' : '') +
+              (r.sample ? ' (' + tr('example') + ')' : '') +
               '</option>',
           )
           .join('')
-      : '<option value="">No matching allocation</option>';
+      : '<option value="">' + tr('No matching allocation') + '</option>';
     if (eligible.some(r => r.id === previous)) sel.value = previous;
     if (type === 'spent') {
       const r = recordById(sel.value) || eligible[0];
@@ -600,24 +666,24 @@ function refreshCare() {
     }
     q('#care-allocation-hint').textContent = eligible.length
       ? type === 'spent'
-        ? 'Coordinator demo: record an allocated purchase or expense.'
-        : 'Coordinator demo: verify a recorded expense with an outcome note.'
+        ? tr('Coordinator demo: record an allocated purchase or expense.')
+        : tr('Coordinator demo: verify a recorded expense with an outcome note.')
       : type === 'spent'
-        ? 'First simulate a donation for this dog or collective need.'
-        : 'First record an expense for a funded item.';
+        ? tr('First simulate a donation for this dog or collective need.')
+        : tr('First record an expense for a funded item.');
   }
   if (type === 'milestone') {
     const step = stageOfDog(id);
     q('#care-milestone').innerHTML =
       dogConfig[id] && step < 5
-        ? '<option value="' + (step + 1) + '">' + esc(milestoneNames[step]) + '</option>'
-        : '<option value="">No remaining dog milestone</option>';
+        ? '<option value="' + (step + 1) + '">' + esc(tr(milestoneNames[step])) + '</option>'
+        : '<option value="">' + tr('No remaining dog milestone') + '</option>';
   }
-  q('#care-preview-title').textContent = dogLabel(id) + ' · recent updates';
+  q('#care-preview-title').textContent = tr('{dog} · recent updates', { dog: dogLabel(id) });
   const ev = entriesFor(id, 'supporters');
   q('#care-preview').innerHTML = ev.length
     ? ev.slice(0, 5).map(eventHtml).join('')
-    : '<p class="muted">No updates yet.</p>';
+    : '<p class="muted">' + tr('No updates yet.') + '</p>';
   q('#care-view-dog').hidden = !dogConfig[id];
 }
 function setCareStatus(message, error = false) {
@@ -635,7 +701,7 @@ function photoToJpeg(file) {
       !/^image\/(jpeg|png|webp|gif|avif|heic|heif|bmp)$/i.test(file.type) ||
       file.size > 20 * 1024 * 1024
     ) {
-      reject(new Error('Choose a supported image under 20 MB.'));
+      reject(new Error(tr('Choose a supported image under 20 MB.')));
       return;
     }
     const url = URL.createObjectURL(file),
@@ -657,7 +723,7 @@ function photoToJpeg(file) {
           output = canvas.toDataURL('image/jpeg', quality);
         }
         if (output.length > 300000)
-          throw new Error('Image is too large after compression. Try a smaller photo.');
+          throw new Error(tr('Image is too large after compression. Try a smaller photo.'));
         resolve(output);
       } catch (e) {
         reject(e);
@@ -667,7 +733,7 @@ function photoToJpeg(file) {
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error('This image could not be opened. Try a JPEG or PNG.'));
+      reject(new Error(tr('This image could not be opened. Try a JPEG or PNG.')));
     };
     img.src = url;
   });
@@ -688,20 +754,20 @@ function eventSpec(
     r = recordById(recordId);
   let title =
     type === 'photo'
-      ? 'Care update'
+      ? msg('Care update')
       : type === 'need'
-        ? 'Help requested' + (requested ? ' · ' + fmt(requested) : '')
+        ? msg('Help requested') + (requested ? ' · ' + fmt(requested) : '')
         : type === 'milestone'
-          ? milestoneNames[milestone - 1] || 'Milestone completed'
+          ? milestoneNames[milestone - 1] || msg('Milestone completed')
           : type === 'spent'
-            ? 'Expense recorded · ' + (needById(r?.need)?.name || 'Funded item')
-            : 'Outcome verified · ' + (needById(r?.need)?.name || 'Funded item');
+            ? msg('Expense recorded') + ' · ' + (needById(r?.need)?.name || msg('Funded item'))
+            : msg('Outcome verified') + ' · ' + (needById(r?.need)?.name || msg('Funded item'));
   return {
     id: idOf(),
     dog: id,
     type,
     title,
-    note: note || 'Photo update',
+    note: note || msg('Photo update'),
     visibility,
     at: now,
     photos,
@@ -715,20 +781,20 @@ function eventSpec(
 }
 function publishEvent(ev) {
   if (!PawsAuth.has('caregiver', 'coordinator'))
-    throw new Error('Sign in as a caregiver to post an update.');
+    throw new Error(tr('Sign in as a caregiver to post an update.'));
   if (['spent', 'verified'].includes(ev.type) && !PawsAuth.has('coordinator'))
-    throw new Error('Only the coordinator can record and verify expenses.');
+    throw new Error(tr('Only the coordinator can record and verify expenses.'));
   let nextRecords = records;
   const r = recordById(ev.allocation);
   if (ev.type === 'spent' || ev.type === 'verified') {
     const expected = ev.type === 'spent' ? 1 : 2;
     if (!r || r.dog !== ev.dog || r.stage !== expected)
-      throw new Error('Select a funded item at the correct stage.');
+      throw new Error(tr('Select a funded item at the correct stage.'));
     if (
       ev.type === 'spent' &&
       (!Number.isFinite(ev.expenseAmount) || ev.expenseAmount <= 0 || ev.expenseAmount > r.amount)
     )
-      throw new Error('Enter a valid amount no greater than the allocated amount.');
+      throw new Error(tr('Enter a valid amount no greater than the allocated amount.'));
     nextRecords = records.map(x =>
       x.id === r.id
         ? {
@@ -743,10 +809,10 @@ function publishEvent(ev) {
     ev.type === 'milestone' &&
     (!dogConfig[ev.dog] || ev.milestone !== stageOfDog(ev.dog) + 1 || ev.milestone > 5)
   )
-    throw new Error('Select the next rescue milestone.');
+    throw new Error(tr('Select the next rescue milestone.'));
   if (!savedImpact(nextRecords, [...careEvents, ev]))
     throw new Error(
-      'Device storage is full or unavailable. Try fewer or smaller photos, or reset the demo.',
+      tr('Device storage is full or unavailable. Try fewer or smaller photos, or reset the demo.'),
     );
   records = nextRecords;
   careEvents.push(ev);
@@ -768,20 +834,21 @@ q('#care-form').addEventListener('submit', async e => {
     visibility = document.querySelector('input[name=visibility]:checked').value;
   setCareStatus('');
   if (files.length > 3) {
-    setCareStatus('Choose at most three photos.', true);
+    setCareStatus(tr('Choose at most three photos.'), true);
     return;
   }
   if (!note && !files.length) {
-    setCareStatus('Add a short note or a photo.', true);
+    setCareStatus(tr('Add a short note or a photo.'), true);
     return;
   }
   if (type !== 'photo' && !note) {
-    setCareStatus('Add a short note explaining this update.', true);
+    setCareStatus(tr('Add a short note explaining this update.'), true);
     return;
   }
   const submit = q('#care-submit');
   submit.disabled = true;
-  submit.textContent = 'Saving…';
+  // Change the existing text in place, so switching language keeps updating it.
+  submit.firstChild.nodeValue = tr('Saving…');
   try {
     const photos = await Promise.all(files.map(photoToJpeg));
     const ev = eventSpec(
@@ -802,13 +869,13 @@ q('#care-form').addEventListener('submit', async e => {
     q('#care-file-list').textContent = '';
     q('#care-request').value = '';
     q('#care-reference').value = '';
-    setCareStatus('Saved on this device. Your timeline and impact dashboard are updated.');
-    toast('Demo update published');
+    setCareStatus(tr('Saved on this device. Your timeline and impact dashboard are updated.'));
+    toast(tr('Demo update published'));
   } catch (err) {
-    setCareStatus(err.message || 'Could not save update.', true);
+    setCareStatus(err.message || tr('Could not save update.'), true);
   } finally {
     submit.disabled = false;
-    submit.textContent = 'Publish demo update →';
+    submit.firstChild.nodeValue = tr('Publish demo update') + ' →';
   }
 });
 q('#care-dog').addEventListener('change', () => {
@@ -829,7 +896,7 @@ q('#care-allocation').addEventListener('change', () => {
 q('#care-photo').addEventListener('change', () => {
   const files = [...q('#care-photo').files];
   q('#care-file-list').innerHTML = files.map(f => '<span>' + esc(f.name) + '</span>').join('');
-  if (files.length > 3) setCareStatus('Select at most three photos.', true);
+  if (files.length > 3) setCareStatus(tr('Select at most three photos.'), true);
   else setCareStatus('');
 });
 q('#care-view-dog').addEventListener('click', () => openDogMode(q('#care-dog').value, 'public'));
@@ -892,5 +959,5 @@ function resetDemo() {
   renderDogCards();
   refreshDogPage();
   if (routeFor(location.pathname).page === 'badges') renderBadges();
-  toast('Local example data reset');
+  toast(tr('Local example data reset'));
 }
